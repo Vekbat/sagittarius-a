@@ -1,0 +1,18 @@
+{
+  "name": "sagittarius-a",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Explore the Galactic Centre in WebGL 2, from measured stellar orbits to horizon crossing.",
+  "scripts": {
+    "dev": "python3 -m http.server 4649 --bind 127.0.0.1",
+    "pack": "node scripts/pack.mjs",
+    "pack:check": "node scripts/pack.mjs --check",
+    "test:physics": "node tests/physics.mjs",
+    "test:journey": "node tests/journey.cjs",
+    "test:routes": "node tests/routes.cjs",
+    "test:layout": "node tests/layout.cjs",
+    "test:touch": "node tests/touch.cjs",
+    "test:engine": "node tests/engine.cjs"
+  }
+}

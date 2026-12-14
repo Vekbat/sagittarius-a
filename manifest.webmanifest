@@ -1,0 +1,12 @@
+{
+  "name": "Sagittarius A*",
+  "short_name": "Sgr A*",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#03060c",
+  "theme_color": "#03060c",
+  "icons": [
+    { "src": "/apple-touch-icon.png", "type": "image/png", "sizes": "180x180" }
+  ]
+}

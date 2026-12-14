@@ -1,0 +1,1534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#03060c">
+<meta name="description" content="Explore 39 stellar orbits around Sagittarius A*. Select a star, replay its closest approach and dive toward the event horizon.">
+<link rel="canonical" href="https://sagittarius-a-phi.vercel.app/atlas">
+<link rel="preload" href="../fonts/display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta property="og:title" content="Stellar atlas · Sagittarius A*">
+<meta property="og:description" content="Explore 39 stellar orbits around Sagittarius A*. Select a star, replay its closest approach and dive toward the event horizon.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sagittarius-a-phi.vercel.app/atlas">
+<meta property="og:image" content="https://sagittarius-a-phi.vercel.app/og-cover.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Sagittarius A* beside a golden accretion disk bent into a ring by gravity.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Stellar atlas · Sagittarius A*">
+<meta name="twitter:description" content="Explore 39 stellar orbits around Sagittarius A*. Select a star, replay its closest approach and dive toward the event horizon.">
+<meta name="twitter:image" content="https://sagittarius-a-phi.vercel.app/og-cover.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2303070e'/%3E%3Cg fill='none' stroke='%23ffc187'%3E%3Ccircle cx='16' cy='16' r='9'/%3E%3Cellipse cx='16' cy='16' rx='14' ry='4' transform='rotate(-22 16 16)'/%3E%3C/g%3E%3C/svg%3E">
+<title>Stellar atlas · Sagittarius A*</title>
+<style>
+@font-face{font-family:Display;src:url(../fonts/display.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Inter;src:url(../fonts/sans.woff2) format('woff2');font-weight:100 900;font-display:swap}
+:root{
+ color-scheme:dark;--bg:#03070e;--ink:#fff8ef;--dim:#c3ccda;--line:#aebcd642;--gold:#ffc187;
+ --mono:ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace;--serif:Display,'Times New Roman',serif;
+ --x:clamp(22px,3.8vw,78px);--y:clamp(22px,3.8vh,60px);
+ --left:max(var(--x),env(safe-area-inset-left));--right:max(var(--x),env(safe-area-inset-right));
+ --top:max(var(--y),env(safe-area-inset-top));--bottom:max(var(--y),env(safe-area-inset-bottom));
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{user-select:none;-webkit-user-select:none;background:var(--bg);color:var(--ink);font:400 15px/1.5 Inter,system-ui,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+canvas,.veil,#labels{position:fixed;inset:0;width:100%;height:100%;display:block}
+canvas{touch-action:none;cursor:grab}
+canvas.drag{cursor:grabbing}
+.veil,#labels,header,footer{pointer-events:none}
+#labels{overflow:hidden}
+.veil{background:linear-gradient(180deg,#01040bba,transparent 25%,transparent 68%,#01040bf0),radial-gradient(ellipse 44% 54% at top left,#03070ef5 20%,transparent)}
+header,footer,aside{position:fixed;left:var(--left);right:var(--right);display:flex;justify-content:space-between;gap:14px;text-shadow:0 2px 8px #000,0 0 2px #000}
+header{top:var(--top);align-items:start}
+footer{bottom:var(--bottom);align-items:end}
+h1,h2,h3,p,dl,dd{margin:0}
+h1,h2{font:400 clamp(46px,5vw,86px)/1 var(--serif);letter-spacing:-.02em}
+svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;flex:none}
+button,a{pointer-events:auto;display:inline-flex;gap:9px;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0;border:0;background:none;color:inherit;font:500 14px/1.2 Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap;text-decoration:none;touch-action:manipulation;transition:color .18s,background .18s,box-shadow .18s}
+button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button:active,a:active,button[aria-pressed=true]{color:var(--gold)}
+button:disabled{opacity:.38;cursor:default}
+[hidden]{display:none!important}
+.mono,.lb{font:500 12px/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase}
+.route{display:flex;align-items:center;gap:16px;color:var(--gold);height:26px;margin-bottom:15px}
+.route a{color:var(--ink);font:inherit;letter-spacing:inherit}
+.route svg{width:16px}
+.route i,.transport i{height:14px;width:1px;background:var(--line)}
+#cap{max-width:32ch;color:var(--dim);font-size:clamp(14px,1.1vw,18px);margin-top:15px;text-wrap:pretty;line-height:1.6}
+#cap b{font-weight:550;color:var(--ink)}
+.clock{text-align:right;font-variant-numeric:tabular-nums;flex:none}
+.date{font-size:clamp(19px,1.7vw,32px);letter-spacing:-.04em;line-height:1.2}
+.rate{font:12px/1.6 var(--mono);color:var(--dim);margin-top:5px}
+.transport,.controls,.namebar,.telemetry,.rail,.target,.readout{display:flex;align-items:center}
+.transport{margin-top:10px;margin-right:-11px;justify-content:end}
+.transport i{margin-inline:6px}
+.transport button,.rail button,.namebar button{border-radius:50%}
+#play svg{width:16px;fill:currentColor;stroke-width:1}
+#play[aria-pressed=false] .resume,#play[aria-pressed=true] .pause,#snd[aria-pressed=true] .silent{display:none}
+#snd svg{width:22px;height:22px}
+.rail{left:auto;top:50%;transform:translateY(-50%);flex-direction:column;gap:4px;right:calc(var(--right) - 9px)}
+.rail button{background:#080f1b7a;border:1px solid var(--line);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.rail button:nth-child(2){margin-block:1px}
+.inspector{max-width:460px}
+.namebar{gap:3px;margin-left:-8px}
+#sn,.hole-name{width:max-content;font:400 46px/1 var(--serif);color:var(--ink);letter-spacing:-.03em}
+.target{gap:13px;border-bottom:1px solid transparent;border-radius:0!important;padding:0 8px 4px}
+#st{font-size:14px;font-weight:400;color:var(--dim);white-space:normal;text-align:left}
+.target svg{color:var(--gold);width:17px;height:17px}
+.telemetry{margin-top:15px;gap:clamp(16px,2vw,40px);font-size:clamp(15px,1.2vw,20px);font-variant-numeric:tabular-nums}
+.telemetry div{display:grid;gap:5px}
+.telemetry dt{color:var(--dim);font-size:12px}
+.telemetry dd{white-space:nowrap}
+.inspector .tag{width:max-content;display:flex;align-items:center;gap:10px;color:var(--gold);margin:0 0 4px}
+.tag:before{content:"";display:block;width:20px;height:1px;background:var(--gold)}
+.scale{display:grid;justify-items:end;gap:7px;font:12px var(--mono);color:var(--dim);margin-bottom:28px}
+.bar{height:6px;border:1px solid #ffffff99;border-top:0;width:100px;transition:width .2s}
+.controls{gap:clamp(8px,1.7vw,25px);justify-content:end}
+.controls button:not(.go){gap:8px}
+.controls button svg{width:18px;height:18px}
+.go{background:var(--gold);border-radius:32px;color:#251505;min-height:50px;padding:0 23px;font-weight:600;gap:18px}
+.go:active{color:#251505;background:#ffddb7}
+.short{display:none}
+.lb,.ring{position:absolute;left:0;top:0;white-space:nowrap;text-shadow:0 0 3px #000,0 0 10px #000,0 0 5px #000;will-change:transform}
+.lb{letter-spacing:.06em;color:var(--ink);font-size:12px}
+#lsel{color:var(--gold);font-weight:600;font-size:14px;display:flex;gap:7px;align-items:center}
+#lsel:before{content:"";height:1px;width:23px;background:currentColor;transform:rotate(-35deg);transform-origin:right center}
+#lbh,#lnep{text-transform:none;letter-spacing:.02em;color:#dbe3ef}
+#lbh:after{content:"";display:inline-block;width:25px;height:1px;margin:0 0 3px 4px;background:#b7c1ceab;transform:rotate(-31deg);transform-origin:left center}
+#lbh.flip{display:flex;flex-direction:row-reverse;align-items:center}
+#lbh.flip:after{transform:rotate(31deg);transform-origin:right center;margin:0 4px 0 0}
+#lsel.flip{flex-direction:row-reverse;translate:-100% 0}
+#lsel.flip:before{transform:rotate(35deg);transform-origin:left center}
+.ring{width:31px;height:31px;margin:-15.5px 0 0 -15.5px;border:1px solid var(--gold);border-radius:50%;box-shadow:0 0 0 2px #04081366,0 0 14px #ed9d4544}
+dialog{position:fixed;inset:0 0 0 auto;margin:0;width:min(425px,100%);max-width:100%;height:100%;max-height:100%;padding:var(--top) max(24px,env(safe-area-inset-right)) var(--bottom) 24px;user-select:text;-webkit-user-select:text;background:#060d19fa;color:var(--ink);border:0;border-left:1px solid var(--line);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);overflow-y:auto;overscroll-behavior:contain;font-variant-numeric:tabular-nums}
+dialog::backdrop{background:#02040c55}
+#details{scroll-padding-top:calc(var(--top) + 56px)}
+dialog .readout{justify-content:space-between;gap:14px;position:sticky;z-index:1;top:calc(-1 * var(--top));padding-top:var(--top);margin-top:calc(-1 * var(--top));background:#060d19;box-shadow:0 8px 8px #060d199c}
+dialog .mono{color:var(--gold)}
+dialog h2{font-size:52px;margin:12px 0 6px}
+#type{color:var(--dim);font-size:14px}
+#facts{display:grid;grid-template-columns:auto 1fr;gap:12px 10px;margin:22px 0;font-size:13px}
+#facts dt{color:var(--dim)}
+#facts dd{text-align:right}
+#pericentre{width:100%;font-size:14px;min-height:46px}
+#catalogue{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:12px}
+#catalogue button{border-radius:5px;font:13px var(--mono);background:#e8f2ff0b}
+#catalogue [aria-pressed=true]{background:#ffc18722;box-shadow:inset 0 0 0 1px var(--gold)}
+#filters{display:grid;grid-template-columns:1fr 1.16fr 1.34fr;gap:6px;margin-top:14px}
+#filters button{border:1px solid var(--line);border-radius:24px;font-size:12px;letter-spacing:-.01em;min-height:44px}
+#filters button[aria-pressed=true]{background:#ffc18719;border-color:var(--gold)}
+#catalogue.sorted{grid-template-columns:repeat(2,minmax(0,1fr))}
+#catalogue.sorted button{justify-content:space-between;padding:0 11px;gap:5px}
+#catalogue button span{font-size:12px;color:var(--dim)}
+#resultCount{float:right;letter-spacing:.02em;color:var(--dim);text-transform:none}
+@media(max-width:360px){
+ #filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #catalogue.sorted button{padding:0 6px;font-size:12px}
+}
+dialog h3{border-top:1px solid var(--line);margin-top:26px;padding-top:25px}
+dialog p.note{font-size:13px;color:var(--dim);margin:16px 0;line-height:1.65}
+.err{position:fixed;inset:0;z-index:5;margin:0;display:grid;place-items:center;padding:24px;text-align:center;color:var(--dim);background:var(--bg);font-size:17px}
+.err{overflow:auto}
+.err>div{max-width:480px}
+.err p{margin:18px 0}
+.err a{margin-left:18px;color:var(--gold)}
+.hole{display:none}
+.near .hole{display:block}
+.near :is(.stellar,#ein){display:none}
+.near .rail button{background:#030710a6}
+.near #fit{display:none}
+.near .scale{margin-bottom:22px}
+#clear .off,.clear :is(header,footer,.veil,#labels,.rail button:not(#clear)){display:none}
+.clear #clear .off{display:inline}
+.clear .rail{top:auto;bottom:var(--bottom);transform:none}
+.clear #clear{background:#04091677;border-color:#ffffff25;color:#f6f7f9bb}
+@media(hover:hover){
+ button:not(:disabled):hover,a:hover{color:var(--gold)}
+ .go:not(:disabled):hover{color:#251505;background:#ffddb7;box-shadow:0 0 26px #ffaf6133}
+ .rail button:hover,.transport button:hover,.namebar button:not(.target):hover{background:#c3dbff1a}
+ #catalogue button:hover{background:#c3dbff19}
+ .target:hover{border-color:var(--gold)}
+}
+@media(max-width:975px){
+ .controls{gap:10px}
+ .controls .full{display:none}.controls .short{display:inline}
+ .go{padding:0 17px;gap:10px}
+ #st{max-width:170px}
+ .controls button{font-size:13px}
+}
+@media(max-width:850px){
+ .transport button{min-width:44px}
+ .telemetry{font-size:14px}
+ .controls .go{padding:0 14px}
+}
+@media(max-width:810px) and (min-width:701px){
+ .controls button:not(.go){min-width:44px;flex-direction:column;gap:4px;font-size:12px}
+}
+@media(max-width:700px) and (min-height:521px),(max-width:500px){
+ :root{--x:18px;--y:20px}
+ header{gap:4px}
+ .route{font-size:10px;gap:10px;margin-bottom:12px}
+ .route a{gap:6px}
+ .clock{position:absolute;top:42px;right:0}
+ h1{font-size:clamp(34px,10vw,49px);max-width:42vw}
+ .date{font-size:15px;line-height:1.3}.rate{font-size:10px;margin-top:2px}
+ .transport{position:fixed;top:calc(var(--top) - 9px);right:calc(var(--right) - 11px);margin:0}
+ .transport button{min-width:44px}
+ .transport i{margin-inline:2px}
+ .transport svg{width:16px}.transport #play svg{width:14px}
+ .route span,.route i{display:none}
+ #cap{font-size:13px;line-height:1.5;max-width:40ch;margin-top:14px}
+ .rail{right:calc(var(--right) - 5px);gap:0}
+ .rail button{border-color:transparent;background:#0a14214d;backdrop-filter:none;-webkit-backdrop-filter:none}
+ footer{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+ .controls{justify-content:space-between;gap:5px}
+ .controls button{font-size:12px}
+ .go{min-height:46px}
+ .telemetry{gap:8px;justify-content:space-between;font-size:15px;margin-top:10px}
+ .telemetry dt{font-size:9px}
+ .scale{position:absolute;right:0;top:0;margin:0;gap:5px;font-size:10px}
+ .inspector .tag{margin-bottom:12px}
+ #sn,.hole-name{font-size:36px}
+ #st{font-size:13px;max-width:44vw}
+ .target{gap:8px;padding-bottom:0;flex:1;justify-content:flex-start}
+ .target svg{margin-left:auto}
+ .namebar{margin-right:-8px}
+ .veil{background:linear-gradient(180deg,#03070ef0,#03070e85 15%,transparent 32%,transparent 61%,#01040bf5 84%)}
+ .hole .telemetry{margin-top:14px}
+ .near .scale{margin-bottom:0}
+ .near .controls{justify-content:space-between}
+}
+@media(max-height:520px) and (min-width:501px){
+ :root{--x:22px;--y:14px}
+ header{gap:0}
+ .route{height:20px;font-size:10px;margin-bottom:13px;gap:9px}
+ .route a{gap:5px}
+ h1{font-size:34px}
+ #cap{font-size:12px;line-height:1.42;max-width:26ch;margin-top:10px}
+ .clock{display:flex;align-items:center;gap:16px}
+ .date{font-size:15px}.rate{font-size:10px;margin-top:2px}
+ .transport{margin-top:0}
+ .transport i{margin-inline:1px}
+ .rail{gap:0}
+ .rail button{border-color:transparent;background:#01040b40;backdrop-filter:none;-webkit-backdrop-filter:none}
+ .inspector .tag,.scale{display:none}
+ .target{gap:8px;padding:0}
+ #sn,.hole-name{font-size:32px}
+ #st{font-size:12px;max-width:125px}
+ .target svg{width:14px}
+ .telemetry{font-size:13px;gap:15px;margin-top:2px}
+ .telemetry dt{font-size:9px}
+ .telemetry div{gap:0}
+ .controls{gap:11px}
+ .controls button:not(.go){flex-direction:column;gap:4px;font-size:12px}
+ .controls button{font-size:12px;min-height:44px}
+ .go{padding:0 16px}
+}
+@media(min-width:501px) and (max-width:665px) and (max-height:520px){
+ .clock{gap:6px}
+ .transport{margin-top:1px}
+ #cap{max-width:23ch}
+ .controls{gap:4px}
+ .telemetry{gap:10px}
+ .telemetry div:nth-child(3){display:none}
+ .controls .go svg,.route span,.route i{display:none}
+ .target{gap:6px}
+ #st{max-width:86px}
+ .rail{top:47%}
+ .date{font-size:13px}
+ .rate{font-size:9px}
+}
+@media(max-width:355px){
+ :root{--x:13px}
+ .controls button:not(.go){gap:4px}
+ .controls .go{padding:0 12px}
+ .telemetry{font-size:13px}
+ #catalogue{grid-template-columns:repeat(5,1fr)}
+ .transport i{display:none}
+ .date{font-size:13px}
+ #st{max-width:35vw}
+}
+@media(max-width:700px) and (max-height:655px) and (min-height:521px),(max-width:500px) and (max-height:655px){
+ :root{--y:14px}
+ footer{gap:8px}
+ .telemetry{margin-top:4px}
+ .inspector .tag{margin-bottom:11px}
+ #cap{font-size:12px;line-height:1.45;margin-top:9px}
+}
+@media(max-width:500px) and (max-height:520px){
+ :root{--y:10px}
+ .route{margin-bottom:10px}
+ .clock{top:39px}
+ .inspector .tag,.scale{display:none}
+ .telemetry{margin-top:0}
+ .telemetry div{gap:1px}
+ #cap{font-size:12px;line-height:1.35}
+ .hole .telemetry{margin-top:4px}
+ .veil{background:linear-gradient(180deg,#03070ef0,#03070e85 20%,transparent 37%,transparent 57%,#01040beb 79%)}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:425px){dialog{padding-left:max(24px,env(safe-area-inset-left))}}
+@media(max-width:975px),(max-height:520px){
+ .mono,.route,.rate,.inspector .tag,.telemetry dt,.scale{font-size:12px;letter-spacing:.04em}
+ dialog{backdrop-filter:none;-webkit-backdrop-filter:none;background:#060d19}
+}
+#share{width:44px;height:44px;flex:none}
+#share svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.notice{position:fixed;z-index:3;width:max-content;max-width:calc(100vw - 12px);padding:8px 15px;pointer-events:none;border-radius:24px;background:#080e19e8;border:1px solid #fff3;color:#fff5e8;font:500 12px/1.45 Inter,system-ui,sans-serif;text-align:center}
+.clean .notice,.clear .notice,.intro .notice,.finished .notice{display:none}
+@media(orientation:portrait){.notice[data-pose=landscape]{display:none}}
+@media(orientation:landscape){.notice[data-pose=portrait]{display:none}}
+#copyManual{position:fixed;inset:0;margin:auto;width:min(420px,94vw);height:fit-content;padding:16px 22px 24px;background:#070d17;color:#fff8ef;border:1px solid #fff3;border-radius:12px}
+#copyManual::backdrop{background:#0009}
+#copyManual label{line-height:44px}
+#copyClose{float:right;font-size:22px}
+#viewLink{display:block;width:100%;height:46px;font-size:16px;margin-top:12px;padding:0 8px;user-select:text;-webkit-user-select:text}
+@media(max-height:420px),(max-width:500px) and (max-height:600px){
+ .rail #share{position:absolute;right:46px;bottom:0}
+}
+</style>
+</head>
+<body>
+<canvas id="c" role="img" aria-label="The measured orbits of 39 stars around Sagittarius A*. Drag or use Shift and the arrow keys to rotate. Pinch or scroll to zoom."></canvas>
+<div id="labels" aria-hidden="true"></div>
+<div class="veil"></div>
+<header>
+ <section>
+  <nav class="route mono"><a href="../falling/index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>Journey</a><i></i><span>Sagittarius A*</span></nav>
+  <h1>Stellar atlas</h1>
+  <p id="cap"></p>
+ </section>
+ <section class="clock" aria-label="Simulation time">
+  <div><div class="date" id="date"></div><div class="rate" id="rate"></div></div>
+  <div class="transport">
+   <button id="slow" aria-label="Slower" title="Slower"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 6-6 6 6 6m7-12-6 6 6 6"/></svg></button>
+   <button id="play" aria-label="Pause" title="Pause (Space)"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="pause" d="M4 2h3v16H4zM13 2h3v16h-3z"/><path class="resume" d="M4 2v16l13-8z"/></svg></button>
+   <button id="fast" aria-label="Faster" title="Faster"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 6 6 6-6 6m7-12 6 6-6 6"/></svg></button>
+   <button id="now" aria-label="Today" title="Return to today"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4m8-4v4M3 10h18m-11 5 1.5 1.5L15 13"/></svg></button>
+   <i></i>
+   <button id="snd" aria-label="Sound" aria-pressed="false" title="Sound (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 10v4m4-7v10m4-14v18m4-14v10m4-9v8m4-6v4"/><path class="silent" d="M3 3l18 18" stroke="#070c14" stroke-width="4"/><path class="silent" d="M3 3l18 18"/></svg></button>
+  </div>
+ </section>
+</header>
+<aside class="rail" aria-label="View controls">
+ <button id="closer" title="Zoom in (+)" aria-label="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+ <button id="fit" title="Fit selected orbit" aria-label="Fit selected orbit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5m0 8v5h-5M3 16v5h5"/><circle cx="12" cy="12" r="4"/></svg></button>
+ <button id="wider" title="Zoom out (−)" aria-label="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+ <button id="share" title="Share view" aria-label="Copy link to this view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V2.8m-4 4 4-4 4 4M8 10H4v11h16V10h-4"/></svg></button>
+  <button id="clear" title="Hide interface (C)" aria-label="Hide interface"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12 -2 22 12Q12 26 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="off" d="m4 4 16 16"/></svg></button>
+</aside>
+<footer>
+ <section class="inspector stellar" aria-label="Selected star">
+  <div class="tag mono">Tracking <span id="which"></span></div>
+  <div class="namebar">
+   <button id="prev" aria-label="Previous star" title="Previous star"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+   <button class="target" id="inspect" title="Star details and catalogue" aria-haspopup="dialog"><span id="sn" aria-live="polite">S2</span><span id="st"></span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/></svg></button>
+   <button id="next" aria-label="Next star" title="Next star"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+  </div>
+  <dl class="telemetry">
+   <div><dt class="mono">From Sgr A*</dt><dd id="distance"></dd></div>
+   <div><dt class="mono">Speed</dt><dd id="speed"></dd></div>
+   <div><dt class="mono">Period</dt><dd id="period"></dd></div>
+  </dl>
+ </section>
+ <section class="inspector hole" aria-label="Black hole measurements">
+  <div class="tag mono">Black hole</div>
+  <h2 class="hole-name">Sagittarius A*</h2>
+  <dl class="telemetry">
+   <div title="One Schwarzschild radius is 12.6 million km"><dt class="mono">From centre</dt><dd id="radius"></dd></div>
+   <div><dt class="mono">Solar masses</dt><dd>4.26 million</dd></div>
+   <div><dt class="mono">Clock rate</dt><dd id="dilation"></dd></div>
+  </dl>
+ </section>
+ <section>
+  <div class="scale"><div class="bar" id="bar"></div><span id="barl"></span></div>
+  <div class="controls">
+   <button id="earth" title="View from Earth (E)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><span class="full">Earth view</span><span class="short">Earth</span></button>
+   <button id="ein" aria-pressed="false" aria-label="Relativity ×100" title="Exaggerate precession a hundredfold (R)"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="10" ry="5" transform="rotate(-40 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="5" transform="rotate(40 12 12)"/></svg><span>Relativity ×100</span></button>
+   <button id="dive" class="go"><span id="diveLabel">Dive to the horizon</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></button>
+  </div>
+ </section>
+</footer>
+<dialog id="details" aria-labelledby="starTitle">
+ <div class="readout"><span class="mono">Sgr A* &nbsp;/&nbsp; Star data</span><button id="close" aria-label="Close star details" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg></button></div>
+ <h2 id="starTitle"></h2><p id="type"></p>
+ <dl id="facts"></dl>
+ <button id="pericentre" class="go">Watch closest approach</button>
+ <h3 class="mono">Star catalogue <span id="resultCount" role="status" aria-live="polite"></span></h3>
+ <div id="filters" role="group" aria-label="Filter or sort the star catalogue">
+  <button data-filter="all" aria-pressed="true">All (39)</button>
+  <button data-filter="fast" aria-pressed="false" title="Shortest period first">Fastest</button>
+  <button data-filter="eccentric" aria-pressed="false">Most eccentric</button>
+  <button data-filter="closest" aria-pressed="false">Closest pass</button>
+  <button data-filter="hot" aria-pressed="false">Hot stars</button>
+  <button data-filter="giant" aria-pressed="false">Red giants</button>
+ </div>
+ <div id="catalogue"></div>
+ <p class="note">Select any of the 39 stars to see its orbit in gold. Drag the sky or use Shift and the arrow keys to rotate. Pinch or scroll to zoom.</p>
+ <p class="note">Orbital elements from Gillessen et al. (2017) and the GRAVITY Collaboration (2020). The model adds relativistic precession and light travel time to Keplerian orbits. The surrounding stars and glowing gas are illustrative.</p>
+</dialog>
+<section class="err" id="err" hidden role="alert"><div>
+ <h2>Stellar atlas</h2><p id="errText"></p>
+ <button class="go" onclick="location.reload()">Reload</button>
+ <a href="../falling/index.html">Return to Journey</a>
+</div></section>
+<div class="notice" id="coach" hidden>Drag to orbit · Pinch to zoom · Tap a star</div>
+<div class="notice" id="toast" role="status" aria-live="polite" hidden></div>
+<dialog id="copyManual" aria-label="Copy link to this view">
+ <label for="viewLink">Copy this link</label><button id="copyClose" aria-label="Close link">×</button>
+ <input id="viewLink" readonly type="text">
+</dialog>
+<script>
+{
+// ---------- physics: GRAVITY Collaboration 2020 for the black hole and S2, Gillessen et al. 2017 (Table 3) for the other orbits
+// Keep relative file links on disk and use the short routes on the production host.
+if(location.origin===new URL(document.querySelector('link[rel=canonical]').href).origin){
+ for(const a of document.querySelectorAll('a[href="../falling/index.html"]'))a.href='/';
+}
+const TAU=Math.PI*2,D2R=Math.PI/180;
+const C_KMS=299792.458,AU_KM=149597870.7,YR_S=31557600;
+const M_BH=4.261e6,R0_PC=8246.7;
+const RS_KM=2.95325008*M_BH;            // Schwarzschild radius, the unit of length in this scene
+const AU=AU_KM/RS_KM,ARC=R0_PC*AU;      // Schwarzschild radii per AU, per arcsecond at R0
+const LH=C_KMS*3600/RS_KM;              // per light-hour
+const RS_YR=RS_KM/C_KMS/YR_S;           // light-crossing time of one Schwarzschild radius, in years
+const KMS=RS_KM/YR_S;                   // (rs per year) to km/s
+// star a["] e i Ω ω tP P type mK   (S111 is left out: its orbit is unbound)
+const RAW=`S1 0.595 0.556 119.14 342.04 122.3 2001.80 166.0 e 14.7
+S2 0.125058 0.884649 134.567 228.171 66.263 2018.379 16.0455 e 13.95
+S4 0.3570 0.3905 80.33 258.84 290.8 1957.4 77.0 e 14.4
+S6 0.6574 0.8400 87.24 85.07 116.23 2108.61 192.0 e 15.4
+S8 0.4047 0.8031 74.37 315.43 346.70 1983.64 92.9 e 14.5
+S9 0.2724 0.644 82.41 156.60 150.6 1976.71 51.3 e 15.1
+S12 0.2987 0.8883 33.56 230.1 317.9 1995.59 58.9 e 15.5
+S13 0.2641 0.4250 24.70 74.5 245.2 2004.86 49.00 e 15.8
+S14 0.2863 0.9761 100.59 226.38 334.59 2000.12 55.3 e 15.7
+S17 0.3559 0.397 96.83 191.62 326.0 1991.19 76.6 l 15.3
+S18 0.2379 0.471 110.67 49.11 349.46 1993.86 41.9 e 16.7
+S19 0.520 0.750 71.96 344.60 155.2 2005.39 135 e 16.0
+S21 0.2190 0.764 58.8 259.64 166.4 2027.40 37.00 l 16.9
+S22 1.31 0.449 105.76 291.7 95 1996.9 540 e 16.6
+S23 0.253 0.56 48.0 249 39.0 2024.7 45.8 e 17.8
+S24 0.944 0.8970 103.67 7.93 290 2024.50 331 l 15.6
+S29 0.428 0.728 105.8 161.96 346.5 2025.96 101.0 e 16.7
+S31 0.449 0.5497 109.03 137.16 308.0 2018.07 108 e 15.7
+S33 0.657 0.608 60.5 100.1 303.7 1928 192.0 e 16.0
+S38 0.1416 0.8201 171.1 101.06 17.99 2003.19 19.2 l 17.0
+S39 0.370 0.9236 89.36 159.03 23.3 2000.06 81.1 - 16.8
+S42 0.95 0.567 67.16 196.14 35.8 2008.24 335 e 17.5
+S54 1.20 0.893 62.2 288.35 140.8 2004.46 477 e 17.5
+S55 0.1078 0.7209 150.1 325.5 331.5 2009.34 12.80 - 17.5
+S60 0.3877 0.7179 126.87 170.54 29.37 2023.89 87.1 e 16.3
+S66 1.502 0.128 128.5 92.3 134 1771 664 e 14.8
+S67 1.126 0.293 136.0 96.5 213.5 1705 431 e 12.1
+S71 0.973 0.899 74.0 35.16 337.8 1695 346 e 16.1
+S83 1.49 0.365 127.2 87.7 203.6 2046.8 656 e 13.6
+S85 4.6 0.78 84.78 107.36 156.3 1930.2 3580 l 15.6
+S87 2.74 0.224 119.54 106.32 336.1 611 1640 e 13.6
+S89 1.081 0.639 87.61 238.99 126.4 1783 406 l 15.3
+S91 1.917 0.303 114.49 105.35 356.4 1108 958 e 12.2
+S96 1.499 0.174 126.36 115.66 233.6 1646 662 e 10.0
+S97 2.32 0.35 113.0 113.2 28 2132 1270 e 10.3
+S145 1.12 0.50 83.7 263.92 185 1808 426 l 17.5
+S175 0.414 0.9867 88.53 326.83 68.52 2009.51 96.2 e 17.5
+R34 1.81 0.641 136.0 330 57.0 1522 877 e 14.0
+R44 3.9 0.27 131.0 80.5 217 1963 2730 e 14.0`;
+const STARS=RAW.split('\n').map(l=>{const [n,a,e,i,O,w,tP,P,sp,mK]=l.trim().split(/\s+/);
+ const s={n,a:+a*ARC,e:+e,i:+i*D2R,O:+O*D2R,w:+w*D2R,tP:+tP,P:+P,sp,mK:+mK};
+ s.ci=Math.cos(s.i);s.si=Math.sin(s.i);s.cO=Math.cos(s.O);s.sO=Math.sin(s.O);s.q=Math.sqrt(1-s.e*s.e);s.n2=TAU/s.P;
+ s.dw=3*Math.PI/(s.a*(1-s.e*s.e));      // Schwarzschild precession per orbit: 6πGM/(c²a(1-e²)), with rs=1
+ s.col=sp==='l'?[1,.66,.4]:sp==='e'?[.68,.8,1]:[.9,.9,.95];
+ s.flux=Math.pow(10,-.24*(s.mK-14));return s});
+const NS=STARS.length;
+const clockRate=r=>Math.sqrt(1-1/r);
+const einsteinShift=(r,v)=>C_KMS*(1/(clockRate(r)*Math.sqrt(1-(v/C_KMS)**2))-1);
+
+// Kepler's equation: Newton from E=π converges for every e<1
+const kepE=(M,e)=>{let E=e<.8?M:Math.PI;for(let k=0;k<40;k++){const d=(E-e*Math.sin(E)-M)/(1-e*Math.cos(E));E-=d;if(Math.abs(d)<1e-13)break}return E};
+let relK=1;
+// position (rs) and velocity (rs/yr) at emission time t; x east, y north, z away from Earth
+function orbitAtE(s,E,t,out){
+ const cE=Math.cos(E),sE=Math.sin(E),X=s.a*(cE-s.e),Y=s.a*s.q*sE,Ed=s.n2/(1-s.e*cE),Xd=-s.a*sE*Ed,Yd=s.a*s.q*cE*Ed;
+ const w=s.w+s.dw*relK*(t-s.tP)/s.P,cw=Math.cos(w),sw=Math.sin(w);
+ const A=cw*s.cO-sw*s.sO*s.ci,B=cw*s.sO+sw*s.cO*s.ci,F=-sw*s.cO-cw*s.sO*s.ci,G=-sw*s.sO+cw*s.cO*s.ci,Cz=sw*s.si,Hz=cw*s.si;
+ out[0]=B*X+G*Y;out[1]=A*X+F*Y;out[2]=Cz*X+Hz*Y;out[3]=B*Xd+G*Yd;out[4]=A*Xd+F*Yd;out[5]=Cz*Xd+Hz*Yd;return out}
+const Eof=(s,t)=>{const M=s.n2*(t-s.tP),k=Math.floor(M/TAU);return kepE(M-k*TAU,s.e)+k*TAU};   // unwrapped eccentric anomaly
+// what we see at time t left the star earlier by its extra light-travel time z/c (Rømer delay)
+function seen(s,t,out){let te=t;for(let k=0;k<3;k++){orbitAtE(s,Eof(s,te),te,out);te=t-out[2]*RS_YR}out[6]=te;return out}
+
+async function noise3D(N){  // tileable gradient noise: R = fractal sum, G = ridged (filaments)
+ let s=90127;const rnd=()=>(s=s*16807%2147483647)/2147483647;const P=new Uint8Array(512);for(let i=0;i<256;i++)P[i]=i;
+ for(let i=255;i>0;i--){const j=Math.floor(rnd()*(i+1)),t=P[i];P[i]=P[j];P[j]=t}for(let i=0;i<256;i++)P[i+256]=P[i];
+ const GR=[1,1,0,-1,1,0,1,-1,0,-1,-1,0,1,0,1,-1,0,1,1,0,-1,-1,0,-1,0,1,1,0,-1,1,0,1,-1,0,-1,-1,1,1,0,0,-1,1,-1,1,0,0,-1,-1];
+ const fade=t=>t*t*t*(t*(t*6-15)+10);
+ function per(x,y,z,p){const X=Math.floor(x),Y=Math.floor(y),Z=Math.floor(z),xf=x-X,yf=y-Y,zf=z-Z;
+  const g=(i,j,k,dx,dy,dz)=>{const h=(P[P[P[(X+i)%p]+(Y+j)%p]+(Z+k)%p]&15)*3;return GR[h]*dx+GR[h+1]*dy+GR[h+2]*dz};
+  const u=fade(xf),v=fade(yf),w=fade(zf),L=(a,b,t)=>a+(b-a)*t;
+  return L(L(L(g(0,0,0,xf,yf,zf),g(1,0,0,xf-1,yf,zf),u),L(g(0,1,0,xf,yf-1,zf),g(1,1,0,xf-1,yf-1,zf),u),v),
+   L(L(g(0,0,1,xf,yf,zf-1),g(1,0,1,xf-1,yf,zf-1),u),L(g(0,1,1,xf,yf-1,zf-1),g(1,1,1,xf-1,yf-1,zf-1),u),v),w)}
+ const out=new Uint8Array(N*N*N*2);
+ // Yield between slices on slow devices while the shader compiler works.
+ let sliceStart=performance.now();
+ for(let z=0;z<N;z++){
+  if(performance.now()-sliceStart>7){await new Promise(resolve=>setTimeout(resolve,0));sliceStart=performance.now()}
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+   let f=0,rg=0,a=.5,am=0;
+   for(let o=0;o<3;o++){
+    const p=4<<o,sc=p/N,n=per(x*sc,y*sc,z*sc,p);
+    f+=a*n;rg+=a*Math.max(0,1-Math.abs(n)*1.6);am+=a;a*=.5
+   }
+   const i=(z*N*N+y*N+x)*2;
+   out[i]=Math.max(0,Math.min(255,(f/am*1.1+.5)*255));
+   out[i+1]=Math.max(0,Math.min(255,rg/am*255))
+  }
+ }
+ return out}
+
+// ---------- graphics
+const $=id=>document.getElementById(id);
+const cv=$('c'),errEl=$('err');
+const fail=m=>{errEl.hidden=false;$('errText').textContent=m};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,coarse=matchMedia('(pointer: coarse)').matches;
+const FOV=40*D2R,TANH=Math.tan(FOV/2);
+
+const VS_FULL=`#version 300 es
+void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0,1);}`;
+
+// The black hole: every pixel's light ray is traced backwards through Schwarzschild spacetime.
+// The photon path obeys d²x/dλ² = -(3/2) h² x / r⁵ (rs=1), which reproduces the exact null geodesics.
+const FS_SKY=`#version 300 es
+precision highp float;
+precision highp sampler3D;
+uniform sampler3D uN;
+uniform vec2 uRes;uniform vec3 uCam,uX,uY,uF,uAx,uE1,uE2,uGal,uHotPos;
+uniform float uTan,uPix,uF1,uFP,uHotA,uTrace,uMark,uK;
+uniform int uNS;uniform vec4 uSP[40],uSC[40];
+out vec4 o;
+float h31(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
+float vn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+ return mix(mix(mix(h31(i),h31(i+vec3(1,0,0)),f.x),mix(h31(i+vec3(0,1,0)),h31(i+vec3(1,1,0)),f.x),f.y),
+  mix(mix(h31(i+vec3(0,0,1)),h31(i+vec3(1,0,1)),f.x),mix(h31(i+vec3(0,1,1)),h31(i+vec3(1,1,1)),f.x),f.y),f.z);}
+vec3 layer(vec3 d,float N,float dens,float gain,float pix){
+ vec3 a=abs(d);vec2 uv;float fc;
+ if(a.x>=a.y&&a.x>=a.z){uv=d.yz/a.x;fc=d.x>0.?1.:2.;}else if(a.y>=a.z){uv=d.xz/a.y;fc=d.y>0.?3.:4.;}else{uv=d.xy/a.z;fc=d.z>0.?5.:6.;}
+ vec2 g=(uv*.5+.5)*N,c=floor(g);float h=h31(vec3(c,fc*17.+N));
+ if(h>dens)return vec3(0);
+ vec2 sp=c+.25+.5*vec2(h31(vec3(c,fc+7.1)),h31(vec3(c,fc+13.7)));
+ float cell=uPix*N*.5,base=max(cell*.51,.012),sg=max(base,pix*N*.28),r2=dot(g-sp,g-sp)/(sg*sg);
+ gain*=(base*base)/(sg*sg)*(1.-smoothstep(.33,.83,pix*N*.5));
+ float b=pow(h31(vec3(c,fc+29.3)),8.)*gain+.017*gain;
+ vec3 col=h31(vec3(c,fc+3.3))>.32?vec3(.66,.82,1.):vec3(1.,.79,.55);
+ return col*b*(exp(-.5*r2)+.026*exp(-.086*r2));}
+// The backdrop is a continuous function on the celestial sphere. Distort the
+// Galactic plane with structure from degree scales down to fine dust lanes.
+float filament(vec3 p,float freq,float pix){
+ vec3 q=p;float f=0.,a=.48;
+ const mat3 turn=mat3(.8,.6,0.,-.48,.64,.6,.36,-.48,.8);
+ for(int i=0;i<6;i++){
+  f+=a*mix(vn(q),.5,smoothstep(.28,.95,pix*freq));
+  q=turn*q*2.09+vec3(6.7,15.2,4.3);freq*=2.09;a*=.54;
+ }
+ return f;
+}
+vec3 sky(vec3 d,float pix){
+ float latitude=dot(d,uGal);
+ float mist=filament(d*6.2+6.1,6.2,pix);
+ vec3 curl=vec3(mist-.5,vn(d*7.+5.)-.5,vn(d*10.-7.1)-.5);
+ float n=filament(d*19.+1.55*curl+2.8,19.,pix);
+ float fine=filament(d*76.+3.6*curl+19.5,76.,pix);
+ float base=latitude+(mist-.48)*.38+(n-.5)*.08;
+ float band=exp(-base*base*17.);
+ float dust=clamp(.35+.9*(n-.5)+.65*(fine-.5),.02,.99);
+ float lane=exp(-abs(base+.018)*24.)*smoothstep(.2,.62,dust);
+ float cloud=pow(clamp(mist*.42+n*.34+fine*.44-.31,0.,1.),2.73);
+ float ridge=pow(1.-abs(2.*n-1.),5.);
+ vec3 blue=mix(vec3(.105,.19,.32),vec3(.36,.50,.70),ridge);
+ vec3 gold=vec3(.52,.333,.193);
+ vec3 gas=mix(blue,gold,smoothstep(.53,.82,mist)*.65)*cloud*(.6+3.2*band);
+ gas+=vec3(.012,.022,.048)*(.35+band);
+ float bulge=exp(-base*base*23.-3.7*(1.-d.z))*(1.-uTrace);
+ gas+=vec3(.126,.056,.018)*bulge*(.3+mist)*(.33+1.3*fine);
+ float veil=smoothstep(.32,.62,dust)*exp(-abs(base-.04+.06*(fine-.5))*10.);
+ gas*=(1.-.92*lane)*(1.-.65*veil*(1.-uTrace));
+ vec3 s=layer(d,219.,.19,1.26,pix)+layer(d,510.,.33,.52,pix)+layer(d,1099.,.31,.22,pix)*(.3+1.6*band);
+ s*=(.58+.52*band)*(1.-lane*.85)*(.45+.65*dust)*(1.-.46*veil*(1.-uTrace));
+ return vec3(.0015,.003,.009)+gas+s;
+}
+// The gas is carried around the hole at the local Keplerian frequency.
+// Layer short-lived turbulent cells and fine radial strands in log-polar
+// coordinates with a periodic azimuth. Fade instead of resetting each layer.
+float plasma(float lr,float phase,float shear,float footprint) {
+ float a=phase-shear;
+ vec2 q=vec2(cos(a),sin(a));
+ // Each successive octave follows the preceding one. Suppress frequencies
+ // finer than this pixel's footprint on the disc, especially at a grazing angle.
+ vec2 knots=texture(uN,vec3(q*.89,lr*1.07)).rg;
+ vec2 whirl=texture(uN,vec3(q*2.89+.13*knots,lr*2.6+.27*knots.x)).rg;
+ float skew=lr+.052*(knots.x-.5)+.018*(whirl.x-.5);
+ vec2 waves=texture(uN,vec3(q*.78+.17*whirl,skew*5.3)).rg;
+ vec2 threads=texture(uN,vec3(q*1.61+waves*.125,(skew+.004*waves.x)*12.37)).rg;
+ vec2 flecks=texture(uN,vec3(q*4.31+.11*threads,skew*22.3)).rg;
+ vec2 swirl=texture(uN,vec3(q*6.32+.25*whirl,skew*4.1)).rg;
+ vec2 sparks=texture(uN,vec3(q*13.8+.12*swirl+.06*waves,skew*9.32)).rg;
+ float polar=1.+abs(shear)*.45;
+ vec3 power=1.-smoothstep(vec3(.13),vec3(1.25),footprint*vec3(16.,38.,68.)*polar);
+ float d=(knots.x-.5)*.25+(whirl.x-.5)*.20+power.x*(swirl.x-.5)*.18;
+ d+=power.y*(sparks.x-.5)*.136;
+ d+=dot(power,vec3(waves.x-.5,threads.x-.5,flecks.x-.5)*vec3(.27,.24,.21));
+ d+=dot(power,vec3(waves.y-.62,threads.y-.62,flecks.y-.62)*vec3(.12,.19,.16));
+ return d;}
+// Integrate emission at equatorial crossings. The impact parameter stays constant along the ray.
+vec3 disk(vec3 p,vec3 dir,float impact,float resolved,inout float tr){
+ float r=length(p);if(r<1.04||r>18.)return vec3(0);
+ float ph=atan(dot(p,uE2),dot(p,uE1)),lr=log(r),om=uFP*inversesqrt(2.*r*r*r);
+ float ang=max(abs(dot(dir,uAx)),.065);
+ float compress=1.+.27/max(.007,abs(impact-2.59807621));
+ float footprint=uPix*distance(p,uCam)/(r*sqrt(ang))*mix(1.,3.5*compress,smoothstep(0.,1.,dot(p,-uCam)));
+ float blend=smoothstep(0.,1.,1.-abs(2.*uF1-1.));
+ float d=mix(plasma(lr+.71,ph+.98,om*(fract(uF1+.5)-.5),footprint),
+             plasma(lr,ph,om*(uF1-.5),footprint),blend);
+ d*=1.+.93*blend*(1.-blend);
+ d*=mix(1.,.39,smoothstep(.008,.068,footprint));
+ float waves=exp2(clamp(d*10.8,-3.4,2.5));
+ float edge=smoothstep(2.35,3.35,r)*(1.-smoothstep(8.,18.,r));
+ float bright=pow(4./max(r,3.25),3.55)*edge;
+ // A higher winding can cover less than one pixel. Filter its emission
+ // and absorption together, retaining the direct image in front of the hole.
+ float tau=clamp(.06+.41*waves,0.,1.25)*edge/max(.35,ang);
+ if(dot(p,dir)>0.)tau*=resolved;
+ float hot=uHotA*exp(-dot(p-uHotPos,p-uHotPos)*3.2)*2.8;
+ vec3 vh=normalize(cross(uAx,p));float be=sqrt(.5/max(r-1.,1.5));
+ float g=sqrt(max(1.-1./r,.004)/(1.-1./length(uCam)))*sqrt(1.-be*be)/(1.+be*dot(vh,dir));
+ float light=tr*(bright*(.11+.49*waves)+hot)*(1.-exp(-tau))*g*g*sqrt(g);
+ tr*=exp(-tau*.49);
+ vec3 color=mix(vec3(1.,.345,.117),vec3(1.,.654,.408),smoothstep(.13,1.65,g*bright+.16*waves));
+ return color*light;
+}
+vec3 stars(vec3 ro,vec3 rd,vec3 xo,vec3 dout,bool esc){
+ vec3 c=vec3(0);float sg=uPix*.85;
+ for(int i=0;i<40;i++){if(i>=uNS)break;
+  vec3 P=uSP[i].xyz;bool front=dot(P-ro,rd)<dot(-ro,rd);
+  if(!front&&!esc)continue;
+  vec3 o0=front?ro:xo,d=front?rd:dout,w=P-o0;float t=dot(w,d);if(t<=0.)continue;
+  float s=length(w-d*t)/t;c+=uSC[i].rgb*uSP[i].w*exp(-.5*s*s/(sg*sg));}
+ return c;}
+// Affine null geodesic with unit energy at infinity. RK4 avoids the radial
+// drift of a second-order step near the unstable circular photon orbit.
+vec3 gravity(vec3 x,float h2){
+ float ir=inversesqrt(dot(x,x)),ir2=ir*ir;
+ return -1.5*h2*ir2*ir2*ir*x;
+}
+void advance(inout vec3 x,inout vec3 v,float dt,float h2){
+ vec3 a=gravity(x,h2),v2=v+.5*dt*a,b=gravity(x+.5*dt*v,h2);
+ vec3 v3=v+.5*dt*b,c=gravity(x+.5*dt*v2,h2);
+ vec3 v4=v+dt*c,e=gravity(x+dt*v3,h2);
+ x+=dt/6.*(v+2.*(v2+v3)+v4);
+ v+=dt/6.*(a+2.*(b+c)+e);
+}
+// Convert affine tangents to unit directions in the local static observer's frame.
+vec3 localDir(vec3 x,vec3 v){
+ float r=length(x),red=sqrt(max(0.,1.-1./r));
+ vec3 radial=x*(dot(x,v)/(r*r));
+ return normalize(radial+red*(v-radial));
+}
+void main(){
+ vec2 q=gl_FragCoord.xy/uRes*2.-1.;
+ vec3 rd=normalize(uF+uX*q.x*uTan*uRes.x/uRes.y+uY*q.y*uTan),ro=uCam;
+ const float R=300.;
+ float r0=length(ro),H=sqrt(1.-1./r0),tca=-dot(ro,rd);
+ vec3 closest=cross(rd,cross(ro,rd));
+ float b=length(closest),impact=b/H;
+ float pix=max(length(vec2(dFdx(impact),dFdy(impact))),.001);
+ float rim=abs(impact-2.59807621);
+ float band=min(.32,8.*pix);
+ float resolved=smoothstep(.5*band,band,rim);
+ vec3 dout=rd,xo=ro,em=vec3(0);bool esc=true;float tr=1.;
+ if(r0<=R||(tca>0.&&b<R)){
+  // The static observer measures sin(alpha) = impact * sqrt(1−1/r) / r.
+  // Carry angular momentum continuously from the exterior to the matching sphere.
+  vec3 x=ro;float red=H;
+  if(r0>R){
+   red=sqrt(1.-1./R);
+   vec3 q0=closest*(red/H);
+   x=q0-rd*sqrt(max(0.,R*R-dot(q0,q0)));
+  }
+  vec3 radial=x*(dot(x,rd)/dot(x,x));
+  vec3 v=radial+(rd-radial)/red;
+  float h2=impact*impact;
+  esc=false;
+  for(int i=0;i<300;i++){
+   float r=length(x),dt=r*mix(.052,.143,smoothstep(3.,18.,r));
+   vec3 old=x,v0=v;
+   advance(x,v,dt,h2);
+   float r2=length(x),z0=dot(old,uAx),z1=dot(x,uAx);
+   if(z0*z1<0.&&min(r,r2)<19.){
+    float t=z0/(z0-z1);
+    vec3 hit=mix(old,x,t);
+    em+=disk(hit,localDir(hit,mix(v0,v,t)),impact,resolved,tr);
+   }
+   if(r2<1.)break;
+   if(r2>R&&dot(x,v)>0.){esc=true;dout=localDir(x,v);xo=x;break;}
+  }
+ }
+ // Join both the position and direction to the weak-field solution, without a sky seam.
+ if(esc&&b>100.&&tca>0.){
+  float blend=smoothstep(100.,290.,b);
+  dout=normalize(mix(dout,rd-closest*(2./(b*b)),blend));
+  xo=mix(xo,closest,blend);
+ }
+ float skyPix=max(uPix,max(length(dFdx(dout)),length(dFdy(dout))));
+ vec3 c=esc?sky(dout,skyPix):vec3(0);
+ if(uTrace>0.)c+=stars(ro,rd,xo,dout,esc)*uTrace;
+ c=c*tr+em*uK;
+ float width=max(.002,pix*.59);
+ c+=vec3(1.,.607,.35)*(.5+.5*tr)*(1.65*exp(-rim/width)+.12*exp(-rim*17.))*min(1.,.042/pix)*step(0.,tca);
+ float ang=acos(clamp(dot(rd,normalize(-ro)),-1.,1.));
+ c+=vec3(1.,.78,.6)*uMark*(.5+uHotA)*exp(-.5*ang*ang/(uPix*uPix*2.));                // Sgr A* as a faint flickering infrared point
+ o=vec4(c,1.);}`;
+
+const VS_PT=`#version 300 es
+precision highp float;
+layout(location=0) in vec4 aP;layout(location=1) in vec4 aC;
+uniform mat4 uVP;uniform float uA,uPS;
+out vec3 vC;out float vSize,vPixels;
+void main(){
+ gl_Position=uVP*vec4(aP.xyz,1.);
+ vPixels=max(1.,aC.a*uPS);gl_PointSize=max(4.,vPixels);vSize=aC.a;
+ vC=aC.rgb*aP.w*uA;
+}`;
+const FS_PT=`#version 300 es
+precision highp float;in vec3 vC;in float vSize,vPixels;out vec4 o;
+float gaussian(float r2,float k){
+ float kFiltered=min(k,.5*vPixels*vPixels);
+ return exp(-r2*kFiltered)*(kFiltered/k);
+}
+void main(){
+ vec2 d=(gl_PointCoord-.5)*2.;float r2=dot(d,d);
+ float pad=max(1.,4./vPixels),dist2=r2*pad*pad;
+ float psf=gaussian(dist2,18.)+.06*gaussian(dist2,3.8);
+ if(vSize>10.){
+  float r=sqrt(r2);
+  vec2 a=abs(mat2(.972,.235,-.235,.972)*d);
+  float rays=exp(-min(a.x,a.y)*125.)*exp(-r*3.85);
+  float core=gaussian(dist2,420.);
+  float corona=.13*exp(-r*7.1)+.011*exp(-r2*2.55);
+  psf=core+corona+.23*rays;
+ }
+ o=vec4(vC*psf*(1.-smoothstep(.6,1.,r2)),1.);
+}`;
+// An instanced quad per orbit segment keeps subpixel arcs smooth at every
+// pixel ratio. Clipping segments against the camera avoids screen-long lines.
+const VS_LN=`#version 300 es
+precision highp float;
+layout(location=0) in vec3 p0;layout(location=1) in vec4 c0;
+layout(location=2) in vec3 p1;layout(location=3) in vec4 c1;
+uniform mat4 uVP;uniform vec2 uRes,uFade;uniform float uPXR;uniform int uFirstOrbit;
+out vec4 vC;out float across;
+void main(){
+ vec4 a=uVP*vec4(p0,1.),b=uVP*vec4(p1,1.);
+ if(c0.a<0.||c1.a<0.||a.w<.01||b.w<.01){gl_Position=vec4(2,2,2,1);return;}
+ vec2 tangent=(b.xy/b.w-a.xy/a.w)*uRes;
+ tangent=length(tangent)>.00001?normalize(tangent):vec2(1.,0.);
+ vec2 normal=vec2(-tangent.y,tangent.x);
+ float side=(gl_VertexID%2==0)?-1.:1.;
+ bool right=gl_VertexID>=2;
+ vec4 center=right?b:a;vC=right?c1:c0;
+ vC.a*=gl_InstanceID<uFirstOrbit?uFade.x:uFade.y;
+ float width=mix(1.55,2.6,step(1.1,c0.r))*uPXR;
+ gl_Position=center;gl_Position.xy+=normal*side*2.*width/uRes*center.w;
+ across=side;
+}`;
+const FS_LN=`#version 300 es
+precision highp float;in vec4 vC;in float across;out vec4 o;
+void main(){
+ float falloff=exp(-across*across*11.)+.043*exp(-across*across*2.);
+ o=vec4(vC.rgb*vC.a*falloff,1.);
+}`;
+const FS_COMP=`#version 300 es
+precision highp float;precision highp sampler2D;precision highp samplerCube;uniform sampler2D uS;uniform vec2 uRes;uniform float uExp,uT,uL;out vec4 o;
+// Cubic B-spline reconstruction of the glow pyramid. Each pair of
+// neighbouring coefficients becomes a single bilinear texture lookup.
+// This smooths the coarse mip grid around bright stars and the lensed disk.
+vec3 bl(vec2 uv,float l){
+ vec2 sz=max(vec2(1.),floor(uRes*exp2(-l))),p=uv*sz-.5;
+ vec2 f=fract(p),f2=f*f,f3=f2*f,k=1.-f;
+ vec2 a=k*k*k/6.,b=(4.-6.*f2+3.*f3)/6.,d=f3/6.;
+ vec2 left=a+b,right=1.-left;
+ vec2 x0=(floor(p)-.5+b/left)/sz,x1=(floor(p)+1.5+d/right)/sz;
+ vec3 u=mix(textureLod(uS,x0,l).rgb,textureLod(uS,vec2(x1.x,x0.y),l).rgb,right.x);
+ vec3 v=mix(textureLod(uS,vec2(x0.x,x1.y),l).rgb,textureLod(uS,x1,l).rgb,right.x);
+ return mix(u,v,right.y);}
+void main(){vec2 uv=gl_FragCoord.xy/uRes;vec3 c=textureLod(uS,uv,0.).rgb;
+ vec3 b=bl(uv,2.+uL)*.35+bl(uv,3.+uL)*.4+bl(uv,5.+uL)*.45+bl(uv,6.+uL)*.4;
+ c+=b*.35;c=1.-exp(-c*uExp);
+ vec2 q=uv-.5;c*=1.-dot(q,q)*.9;
+ float g=fract(52.982*fract(dot(gl_FragCoord.xy+uT*61.,vec2(.06711056,.00583715))));
+ o=vec4(pow(max(c,0.),vec3(.936))+(g-.5)/180.,1.);}`;
+
+const FS_BLIT=`#version 300 es
+precision highp float;precision highp sampler2D;precision highp samplerCube;uniform sampler2D uS;uniform vec2 uRes;out vec4 o;
+void main(){
+ vec2 uv=gl_FragCoord.xy/uRes,offset=.62/vec2(textureSize(uS,0));
+ vec3 c=texture(uS,uv).rgb;
+ vec3 neighbors=texture(uS,uv+vec2(offset.x,0.)).rgb+texture(uS,uv-vec2(offset.x,0.)).rgb
+               +texture(uS,uv+vec2(0.,offset.y)).rgb+texture(uS,uv-vec2(0.,offset.y)).rgb;
+ o=vec4(mix(c,neighbors*.25,smoothstep(.075,.4,max(c.r,neighbors.r*.25))*.66),1.);
+}`;
+
+// Compile every distinct shader before starting any link. Querying link status
+// can serialize the driver, so wait for the whole batch when KHR is available.
+async function linkPrograms(gl,pairs,current){
+ const parallel=gl.getExtension('KHR_parallel_shader_compile'),shaders=new Map();
+ function compile(type,source){
+  if(!shaders.has(source)){
+   const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);shaders.set(source,s)
+  }
+  return shaders.get(source)
+ }
+ const programs=pairs.map(([v,f])=>{
+  const p=gl.createProgram();
+  gl.attachShader(p,compile(gl.VERTEX_SHADER,v));gl.attachShader(p,compile(gl.FRAGMENT_SHADER,f));
+  return p
+ });
+ for(const p of programs)gl.linkProgram(p);
+ if(parallel){
+  gl.flush();
+  while(current()&&programs.some(p=>!gl.getProgramParameter(p,parallel.COMPLETION_STATUS_KHR)))
+   await new Promise(requestAnimationFrame);
+ }
+ if(!current())return;
+ const result=programs.map(p=>{
+  if(!gl.getProgramParameter(p,gl.LINK_STATUS)){
+   const logs=gl.getAttachedShaders(p).map(s=>gl.getShaderInfoLog(s)).filter(Boolean);
+   throw new Error(logs.join('\n')||gl.getProgramInfoLog(p)||'Shader link failed.')
+  }
+  const u={},n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);
+  for(let i=0;i<n;i++){
+   const a=gl.getActiveUniform(p,i);u[a.name.replace('[0]','')]=gl.getUniformLocation(p,a.name)
+  }
+  return {p,u}
+ });
+ for(const s of shaders.values())gl.deleteShader(s);
+ return result
+}
+
+// Target a 60 Hz frame budget. A failed resolution is a ceiling until the
+// workload changes substantially, even after the post-drop cooldown expires.
+function resolutionController(){
+ let count=0,ms=0,raiseAfter=0,failed=Infinity,scene,depth,settleUntil=0;
+ return (now,raw,scale,ceiling,r,key)=>{
+  if(scene!==key||r>depth*1.85||r<depth/1.85){
+   scene=key;depth=r;failed=Infinity;count=ms=0;
+   raiseAfter=Math.max(raiseAfter,now+1300);settleUntil=now+160
+  }
+  if(!(raw>0&&raw<.25)||now<settleUntil)return scale;
+  ms+=Math.min(70,raw*1000);count++;
+  if(count<30&&ms<800)return scale;
+  const avg=ms/count;ms=count=0;
+  const floor=Math.min(.34,ceiling);
+  let next=scale;
+  if(avg>18.2){
+   failed=Math.min(failed,scale*.94);raiseAfter=now+5600;
+   next=Math.max(floor,scale*Math.max(.66,Math.sqrt(16/avg)))
+  }else if(avg<17.1&&now>=raiseAfter){
+   const cap=Math.min(ceiling,failed);
+   if(cap-scale>.012){next=Math.min(cap,scale*1.075);raiseAfter=now+1500}
+  }
+  if(next!==scale)settleUntil=now+100;
+  return next
+ }
+}
+
+// Both standalone pages use the same link and touch behaviour. Never copy
+// unrelated parameters, referrers, or an incoming fragment into a share URL.
+function viewSharing(parameters){
+ const coach=$('coach'),toast=$('toast'),manual=$('copyManual'),key='sgra.touch.v2';
+ let entered=false,displayTimer;
+ const position=el=>{
+  // Never paint coordinates from the previous orientation over new controls.
+  el.dataset.pose=innerWidth>innerHeight?'landscape':'portrait';
+  if(!el.offsetWidth)return;
+  el.classList.remove('replaceDate');
+  const elements=Array.from(document.querySelectorAll('button,a,input,.time,.scale,.narrative,.inspector,.clock,h1,#quick,#comparison,#cap,#spinSummary,#approach,.lb,.ring'))
+   .filter(n=>n.offsetWidth&&getComputedStyle(n).visibility==='visible');
+  let boxes=elements.map(n=>{
+    const box=n.getBoundingClientRect();
+    // Reserve the last seven pixels of the caption's entrance animation.
+    if(n.classList.contains('narrative')){box.y-=7;box.height+=7}
+    return box
+   });
+  // Look along actual control edges, including small gaps between buttons.
+  // Only opening a notice or rotating the phone incurs a layout measurement.
+  el.style.maxWidth=el.style.padding='';
+  for(let pass=0;pass<3;pass++){
+   if(pass===1){
+    if(el===coach)el.style.maxWidth='166px';
+    el.style.padding='4px 9px'
+   }
+   const w=el.offsetWidth,h=el.offsetHeight;
+   let cx=(innerWidth-w)/2,cy=innerHeight*.24;
+   if(pass===2){
+    // On the smallest phones the only available space may be the date.
+    const date=boxes[elements.findIndex(n=>n.classList.contains('time'))];
+    if(!date)break;
+    el.classList.add('replaceDate');cx=date.left;cy=date.top;
+    boxes=boxes.filter((_,i)=>!elements[i].matches('.time,#approach'))
+   }
+   const xs=new Set([cx,innerWidth-w-12,12]),ys=new Set([cy,8,innerHeight-h-8]);
+   for(const b of boxes){xs.add(b.left-w-5);xs.add(b.right+5);ys.add(b.top-h-5);ys.add(b.bottom+5)}
+   let best=Infinity;
+   for(const x of xs)for(const y of ys){
+    const score=Math.abs(y-cy)+Math.abs(x-cx)*.32;
+    if(score>=best||x<4||x+w>innerWidth-4||y<6||y+h>innerHeight-6)continue;
+    if(boxes.some(b=>x<b.right+4&&x+w>b.left-4&&y<b.bottom+4&&y+h>b.top-4))continue;
+    best=score;el.style.left=x+'px';el.style.top=y+'px'
+   }
+   if(isFinite(best))return
+  }
+  if(el===coach)el.hidden=true;
+  else{el.style.left=(innerWidth-el.offsetWidth)/2+'px';el.style.top='8px'}
+ };
+ const hideCoach=()=>{
+  if(coach.hidden)return;
+  coach.hidden=true;
+  try{sessionStorage.setItem(key,'1')}catch{}
+ };
+ const dismiss=()=>{
+  hideCoach();
+  if(!toast.hidden){clearTimeout(displayTimer);toast.hidden=true;toast.textContent=''}
+ };
+ addEventListener('pointerdown',dismiss,true);
+ addEventListener('keydown',dismiss,true);
+ // Wait for the canvas resize and the next projection of its labels.
+ addEventListener('resize',()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  if(!coach.hidden)position(coach);
+  if(!toast.hidden)position(toast)
+ })));
+ $('copyClose').onclick=()=>manual.close();
+ $('viewLink').onclick=e=>e.target.select();
+ $('share').onclick=async()=>{
+  dismiss();
+  const url=new URL(location.href);url.hash='';url.search=parameters().toString();
+  try{await navigator.clipboard.writeText(url.href)}
+  catch{
+   const text=document.createElement('textarea');
+   text.readOnly=true;text.value=url.href;
+   text.style.cssText='position:fixed;opacity:0;top:0;left:0;pointer-events:none;font-size:16px';
+   document.body.append(text);text.select();text.setSelectionRange(0,text.value.length);
+   let copied=false;
+   try{copied=document.execCommand('copy')}catch{}
+   text.remove();$('share').focus({preventScroll:true});
+   if(!copied){
+    $('viewLink').value=url.href;manual.showModal();$('viewLink').select();return
+   }
+  }
+  clearTimeout(displayTimer);toast.hidden=false;toast.textContent='Link copied';position(toast);
+  displayTimer=setTimeout(()=>{toast.hidden=true;toast.textContent=''},2200)
+ };
+ return ()=>{
+  if(entered||!coarse||reduce)return;
+  entered=true;
+  try{if(sessionStorage.getItem(key))return}catch{}
+  requestAnimationFrame(()=>{
+   coach.hidden=false;position(coach);
+   setTimeout(hideCoach,5000)
+  })
+ }
+}
+
+function boot(){
+ const gl=cv.getContext('webgl2',{antialias:false,alpha:false,depth:false,powerPreference:'high-performance'});
+ if(!gl)return fail('This needs WebGL 2, which this browser does not offer. Try a recent Chrome, Safari, Edge or Firefox.');
+ let generation=0,frameId=0,running=false,hasFrame=false,resizePending=false,noiseData;
+ let adaptive=resolutionController();
+ let viewW=Math.max(1,cv.clientWidth),viewH=Math.max(1,cv.clientHeight);
+ let SKY,PT,LN,COMP,BLIT,emptyVao,noiseT,FIELD,SPR,LINES;
+ const TSEG=320,NEP=192,ldat=new Float32Array((NS*(TSEG+1)+NEP)*7),sdat=new Float32Array(NS*8);
+ // field stars of the nuclear star cluster (illustrative), fixed in space
+ let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+ const NF=coarse?2200:4500,fld=new Float32Array(NF*8);
+ for(let i=0;i<NF;i++){const u=rnd()*2-1,a=rnd()*TAU,s=Math.sqrt(1-u*u),r=ARC*(.25+Math.pow(rnd(),1.6)*9);
+  const warm=rnd()<.24,m=Math.pow(rnd(),6);
+  fld.set([Math.cos(a)*s*r,u*r,Math.sin(a)*s*r,.04+m*.96, warm?1:.6,warm?.74:.79,warm?.57:1,2.3+m*5],i*8)}
+ const mkVao=(data,stride,attrs,usage)=>{const vao=gl.createVertexArray(),b=gl.createBuffer();gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,data,usage);
+  let off=0;attrs.forEach((n,i)=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,stride*4,off*4);off+=n});gl.bindVertexArray(null);return{vao,b}};
+ // two targets: the ray-traced sky at an adaptive resolution, and a full-resolution one (with a mip chain for the bloom) for trails, stars and the final light
+ const ceiling=()=>Math.min(devicePixelRatio||1,1.5,Math.sqrt(2350000/(viewW*viewH)));
+ let W=0,H=0,RW=0,RH=0,PXR=1,scale=Math.min(coarse?1.13:1,ceiling()),sky=null,tgt=null;
+ const mkT=(w,h,mips)=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texStorage2D(gl.TEXTURE_2D,mips?Math.floor(Math.log2(Math.max(w,h)))+1:1,gl.RGBA16F,w,h);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,mips?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  const f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);return{t,f}};
+ const free=o=>{if(o){gl.deleteTexture(o.t);gl.deleteFramebuffer(o.f)}};
+ function resize(force){
+  PXR=Math.min(devicePixelRatio||1,2,Math.sqrt(3600000/(viewW*viewH)));
+  const w=Math.max(1,Math.floor(viewW*PXR)),h=Math.max(1,Math.floor(viewH*PXR));
+  scale=Math.min(scale,ceiling());
+  const rw=Math.max(1,Math.round(viewW*scale)),rh=Math.max(1,Math.round(viewH*scale));
+  if(force||w!==W||h!==H){W=w;H=h;cv.width=W;cv.height=H;free(tgt);tgt=mkT(W,H,true)}
+  if(force||rw!==RW||rh!==RH){RW=rw;RH=rh;free(sky);sky=mkT(RW,RH,false)}}
+
+ // accretion flow: seen nearly face-on and turning clockwise on the sky, like the flares GRAVITY followed in 2018
+ const flowI=158*D2R,flowO=160*D2R,ci=Math.cos(flowI),si=Math.sin(flowI),cO=Math.cos(flowO),sO=Math.sin(flowO);
+ const E1=[sO,cO,0],E2=[cO*ci,-sO*ci,si];   // node line and the in-plane direction 90° ahead (east, north, away)
+ const AX=[E1[1]*E2[2]-E1[2]*E2[1],E1[2]*E2[0]-E1[0]*E2[2],E1[0]*E2[1]-E1[1]*E2[0]];
+ const GAL=[Math.sin(301.4*D2R),Math.cos(301.4*D2R),0];   // Galactic north lies at position angle 301.4° here, so the plane runs at 31.4°
+
+ // ---------- state
+ const yearNow=()=>{const d=new Date(),y=d.getUTCFullYear(),s=Date.UTC(y,0,1);return y+(d-s)/(Date.UTC(y+1,0,1)-s)};
+ const clusterDistance=()=>1.92e5/Math.min(1,viewW/viewH*1.35);
+ let tYr=yearNow(),play=!reduce,speed=1,yaw=0,pitch=0,logD=Math.log(clusterDistance()*(reduce?1:1.55)),logDT=Math.log(clusterDistance()),yawT=null,pitchT=null,roll=0,rollT=0,sel=1,hover=-1,dived=false,lastDrag=-9;
+ const st=new Array(NS).fill(0).map(()=>new Float64Array(7));
+ let cam={};
+ function camera(){
+  const D=Math.exp(logD),cp=Math.cos(pitch),eye=[D*Math.sin(yaw)*cp,D*Math.sin(pitch),-D*Math.cos(yaw)*cp];
+  const f=eye.map(x=>-x/D),U=[-AX[0]*roll,1-roll-AX[1]*roll,-AX[2]*roll];   // up: north, or the flow's axis after a dive
+  const x=[f[1]*U[2]-f[2]*U[1],f[2]*U[0]-f[0]*U[2],f[0]*U[1]-f[1]*U[0]],xl=Math.hypot(...x)||1;x[0]/=xl;x[1]/=xl;x[2]/=xl;   // right = forward × up
+  const y=[x[1]*f[2]-x[2]*f[1],x[2]*f[0]-x[0]*f[2],x[0]*f[1]-x[1]*f[0]];
+  const lean=-.116*roll,c=Math.cos(lean),s=Math.sin(lean);
+  for(let i=0;i<3;i++){const xi=x[i];x[i]=xi*c+y[i]*s;y[i]=y[i]*c-xi*s}
+  const asp=viewW/Math.max(1,viewH),n=Math.max(D*1e-3,.02),fa=D+3e6,t=1/TANH;
+  const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+  const V=[x[0],y[0],-f[0],0,x[1],y[1],-f[1],0,x[2],y[2],-f[2],0,-dot(x,eye),-dot(y,eye),dot(f,eye),1];
+  const P=[t/asp,0,0,0,0,t,0,0,0,0,(fa+n)/(n-fa),-1,0,0,2*fa*n/(n-fa),0];
+  const VP=new Array(16);for(let i=0;i<4;i++)for(let j=0;j<4;j++){let s=0;for(let k=0;k<4;k++)s+=P[k*4+j]*V[i*4+k];VP[i*4+j]=s}
+  cam={D,eye,f,x,y,VP,asp}}
+ const project=p=>{const m=cam.VP,X=m[0]*p[0]+m[4]*p[1]+m[8]*p[2]+m[12],Y=m[1]*p[0]+m[5]*p[1]+m[9]*p[2]+m[13],w=m[3]*p[0]+m[7]*p[1]+m[11]*p[2]+m[15];
+  if(w<=0)return null;return[(X/w*.5+.5)*viewW,(.5-Y/w*.5)*viewH]};
+
+ // ---------- UI
+ const numbers=[];
+ const fmt=(x,d=0)=>(numbers[d]??=new Intl.NumberFormat('en-GB',{maximumFractionDigits:d,minimumFractionDigits:d})).format(x);
+ const dateOf=y=>{const yi=Math.floor(y),s=Date.UTC(yi,0,1);return new Date(s+(y-yi)*(Date.UTC(yi+1,0,1)-s))};
+ const dates=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+ const fmtDate=(y,withTime)=>{
+  if(y<1||y>9999)return`year ${Math.round(y)}`;
+  const d=dateOf(y),date=dates.format(d);
+  return withTime?date+' '+d.toISOString().slice(11,16):date;
+ };
+ const passDate=(s,y)=>y>=9999?'—':s.P>100?'~'+Math.floor(y):fmtDate(y).replace(/^\d+ /,'');
+ const fmtSpan=yrs=>{const s=yrs*YR_S;if(yrs>=.95)return`${fmt(yrs,yrs<10?1:0)} year${yrs>=1.05||yrs<.95?'s':''}`;if(s>=86400*1.5)return`${fmt(s/86400,s<864000?1:0)} days`;if(s>=5400)return`${fmt(s/3600,1)} hours`;if(s>=90)return`${fmt(s/60,0)} minutes`;return`${fmt(s,0)} seconds`};
+ const dist=r=>r/AU>=1?`${fmt(r/AU,r/AU<10?1:0)} AU · ${r/LH>=48?fmt(r/LH/24,1)+' light-days':fmt(r/LH,1)+' light-hours'}`:`${fmt(r*RS_KM/1e6,1)} million km`;
+ const facts=$('facts'),details=$('details'),catalogue=$('catalogue');
+ let filter='all';
+ function filterCatalogue(which){
+  filter=which;
+  const peri=s=>s.a*(1-s.e)/AU;
+  const order={fast:(a,b)=>a.P-b.P,eccentric:(a,b)=>b.e-a.e,closest:(a,b)=>peri(a)-peri(b)}[which];
+  // Keep catalogue indices stable across sorts and preserve unclassified stars in All.
+  const indices=STARS.map((_,i)=>i).filter(i=>which==='hot'?STARS[i].sp==='e':which==='giant'?STARS[i].sp==='l':true);
+  if(order)indices.sort((i,j)=>order(STARS[i],STARS[j]));
+  catalogue.classList.toggle('sorted',!!order);
+  for(const b of $('filters').children)b.setAttribute('aria-pressed',String(b.dataset.filter===which));
+  $('resultCount').textContent=order?(which==='fast'?'By period':which==='closest'?'By distance':'By eccentricity'):which==='all'?'':indices.length+' stars';
+  catalogue.innerHTML=indices.map(i=>{
+   const s=STARS[i],stat=which==='fast'?fmt(s.P,1)+' yr':which==='eccentric'?'e '+fmt(s.e,3):fmt(peri(s))+' AU';
+   return `<button data-star="${i}" aria-pressed="${i===sel}">${s.n}${order?'<span>'+stat+'</span>':''}</button>`
+  }).join('')
+ }
+ $('filters').onclick=e=>{const b=e.target.closest('[data-filter]');if(b)filterCatalogue(b.dataset.filter)};
+ filterCatalogue('all');
+ let cardIndex=-1;
+ function card(){
+  if(cam.D<2500){
+   $('radius').textContent=fmt(cam.D,cam.D<100?1:0)+' Rₛ';
+   $('dilation').textContent=fmt(clockRate(cam.D)*100,2)+'%';
+  }
+  const s=STARS[sel],p=st[sel],r=Math.hypot(p[0],p[1],p[2]),v=Math.hypot(p[3],p[4],p[5])*KMS,b=v/C_KMS,vz=p[5]*KMS;
+  const zr=einsteinShift(r,v);
+  const nextP=s.tP+Math.ceil((tYr-s.tP)/s.P)*s.P,peri=s.a*(1-s.e);
+  if(sel!==cardIndex){
+   cardIndex=sel;
+   $('sn').textContent=$('starTitle').textContent=s.n;
+   $('st').textContent=s.n==='S2'?'B-type star':s.sp==='e'?'Hot young star':s.sp==='l'?'Cool red giant':'Unclassified star';
+   $('inspect').setAttribute('aria-label',s.n+' '+$('st').textContent+' — Details and catalogue');
+   $('type').textContent=s.n==='S2'?'Young B-type star, about 14 solar masses':$('st').textContent;
+   $('which').textContent=String(sel+1).padStart(2,'0')+' / '+NS;
+   $('period').textContent=fmt(s.P,s.P<100?2:0)+' yr';
+   for(const el of catalogue.children)el.setAttribute('aria-pressed',String(+el.dataset.star===sel));
+  }
+  $('distance').textContent=fmt(r/AU)+' AU';
+  $('speed').textContent=fmt(v)+' km/s';
+  if(!details.open)return;
+  const rows=[
+   ['From Sgr A*',dist(r)],['Speed',`${fmt(v)} km/s · ${fmt(b*100,2)}% of light`],
+   ['Line of sight',`${vz>=0?'Receding':'Approaching'} at ${fmt(Math.abs(vz))} km/s`],
+   ['Einstein shift',`${fmt(zr,1)} km/s redshift`],['Orbit',`${fmt(s.P,s.P<100?2:0)} years · e ${fmt(s.e,3)}`],
+   ['Closest pass',`${fmt(peri/AU)} AU · next ${passDate(s,nextP)}`],
+   ['Precession',`${fmt(s.dw*180/Math.PI*60,s.dw*10800/Math.PI<1?3:1)}′ per orbit${relK>1?', shown ×100':''}`]
+  ];
+  facts.innerHTML=rows.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('');
+ }
+ // ---------- sound: a score played by the simulation itself
+ // drone: a D minor chord that darkens and sinks as you fall toward the hole
+ // bells: each star rings as it swings through pericentre, pitched by its period, gliding with its line-of-sight Doppler shift (×25)
+ // voice: the followed star's tone rises with its speed; near the horizon the flare sings, shifted exactly as its light is
+ const audio=(()=>{let ac=null,on=false,el=null,swoopNoise,master,verb,dry,dF,dG,subG,rumG,rumF,vO,vF,vG,vP,hO,hO2,hG,hP,drone=[],bellT=0;
+  const ROOT=73.42,CH=[1,1.5,2,2.378,3,4.49],lift=coarse?2:1;
+  const unlockIOS=()=>{try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}   // the silent switch would mute Web Audio otherwise
+   try{if(!el){const n=2205,b=new Uint8Array(44+n*2),v=new DataView(b.buffer),w=(o,t)=>{for(let i=0;i<t.length;i++)b[o+i]=t.charCodeAt(i)};
+     w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+     v.setUint32(24,22050,true);v.setUint32(28,44100,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+     let bin='';for(let i=0;i<b.length;i++)bin+=String.fromCharCode(b[i]);
+     el=new Audio('data:audio/wav;base64,'+btoa(bin));el.loop=true;el.setAttribute('playsinline','')}
+    const pr=el.play();if(pr&&pr.catch)pr.catch(()=>{})}catch(e){}};
+  const pan=()=>ac.createStereoPanner?ac.createStereoPanner():ac.createGain();
+  const setPan=(p,x)=>{if(p.pan)p.pan.setTargetAtTime(Math.max(-.85,Math.min(.85,x)),ac.currentTime,.08)};
+  function start(){
+   ac=new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime;
+   master=ac.createGain();master.gain.value=0;const comp=ac.createDynamicsCompressor();comp.threshold.value=-16;comp.ratio.value=3;master.connect(comp);comp.connect(ac.destination);
+   const kick=ac.createBufferSource();kick.buffer=ac.createBuffer(1,1,22050);kick.connect(ac.destination);kick.start(0);
+   // a cathedral-sized reverb, generated: 7 seconds of decaying stereo noise
+   const n=ac.sampleRate*7|0,ir=ac.createBuffer(2,n,ac.sampleRate);
+   for(let c=0;c<2;c++){const d=ir.getChannelData(c);let lp=0;for(let i=0;i<n;i++){const x=i/n;lp+=((Math.random()*2-1)-lp)*(.5-.42*x);d[i]=lp*Math.pow(1-x,2.2)*Math.min(1,i/(ac.sampleRate*.02))}}
+   verb=ac.createConvolver();verb.buffer=ir;const wet=ac.createGain();wet.gain.value=1.1;verb.connect(wet);wet.connect(master);
+   dry=ac.createGain();dry.gain.value=.55;dry.connect(master);
+   // drone
+   dF=ac.createBiquadFilter();dF.type='lowpass';dF.frequency.value=900;dF.Q.value=.8;dG=ac.createGain();dG.gain.value=.9;dF.connect(dG);dG.connect(dry);dG.connect(verb);
+   drone=CH.map((r,k)=>[-1,1].map(s=>{const o=ac.createOscillator(),g=ac.createGain(),l=ac.createOscillator(),lg=ac.createGain();
+    o.type=k<2?'triangle':'sine';o.frequency.value=ROOT*r*lift;o.detune.value=s*(4+k);g.gain.value=[.09,.06,.05,.035,.03,.018][k];
+    l.frequency.value=.03+.05*Math.random();lg.gain.value=g.gain.value*.8;l.connect(lg);lg.connect(g.gain);   // each voice breathes slowly
+    o.connect(g);g.connect(dF);o.start(t);l.start(t);return o}));
+   // sub and rumble: the weight of the hole, rising as you approach
+   const sub=ac.createOscillator();sub.type='sine';sub.frequency.value=ROOT/2;subG=ac.createGain();subG.gain.value=0;sub.connect(subG);subG.connect(dry);sub.start(t);
+   const nb=ac.createBuffer(1,ac.sampleRate*4,ac.sampleRate),nd=nb.getChannelData(0);let b0=0;for(let i=0;i<nd.length;i++){b0=.985*b0+(Math.random()*2-1)*.15;nd[i]=b0}
+   const nz=ac.createBufferSource();nz.buffer=nb;nz.loop=true;rumF=ac.createBiquadFilter();rumF.type='lowpass';rumF.frequency.value=140;rumG=ac.createGain();rumG.gain.value=0;
+   nz.connect(rumF);rumF.connect(rumG);rumG.connect(dry);rumG.connect(verb);nz.start(t);
+   // Reuse the same noise samples for each filtered camera sweep.
+   swoopNoise=ac.createBuffer(1,Math.round(ac.sampleRate*9),ac.sampleRate);
+   const samples=swoopNoise.getChannelData(0);
+   for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1;
+   // the followed star's voice
+   vO=ac.createOscillator();vO.type='triangle';vO.frequency.value=160;vF=ac.createBiquadFilter();vF.type='lowpass';vF.frequency.value=1400;vG=ac.createGain();vG.gain.value=0;vP=pan();
+   vO.connect(vF);vF.connect(vG);vG.connect(vP);vP.connect(dry);vP.connect(verb);vO.start(t);
+   // the flare's voice
+   hO=ac.createOscillator();hO.type='sine';hO2=ac.createOscillator();hO2.type='sine';hG=ac.createGain();hG.gain.value=0;hP=pan();const h2g=ac.createGain();h2g.gain.value=.35;
+   hO.connect(hG);hO2.connect(h2g);h2g.connect(hG);hG.connect(hP);hP.connect(dry);hP.connect(verb);hO.start(t);hO2.start(t)}
+  return{
+   get on(){return on},
+   toggle(){try{if(!on)unlockIOS();if(!ac)start();on=!on;if(on)ac.resume().catch(()=>{});else if(el)el.pause();
+     master.gain.cancelScheduledValues(ac.currentTime);master.gain.setTargetAtTime(on?(coarse?.95:.7):0,ac.currentTime,on?1.2:.25)}catch(e){on=false;el?.pause()}return on},
+   mute(){if(ac&&on){on=false;master.gain.cancelScheduledValues(ac.currentTime);master.gain.setValueAtTime(0,ac.currentTime);ac.suspend().catch(()=>{});if(el)el.pause()}},
+   pause(h){if(ac&&on){if(h){ac.suspend().catch(()=>{});if(el)el.pause()}else{ac.resume().catch(()=>{});if(el){const pr=el.play();if(pr&&pr.catch)pr.catch(()=>{})}}}},
+   wake(){if(ac&&on&&(ac.state!=='running'||el?.paused)){unlockIOS();ac.resume().catch(()=>{})}},
+   update(q){if(!on)return;const t=ac.currentTime,k=.25;
+    const deep=Math.min(1,Math.max(0,(Math.log(2e4)-Math.log(q.D))/Math.log(2e4/30)));
+    const f0=ROOT*lift*Math.pow(Math.min(q.D,2.2e5)/2.2e5,.035);   // the chord sinks as you fall in
+    drone.forEach((pair,k2)=>pair.forEach(o=>o.frequency.setTargetAtTime(f0*CH[k2],t,.6)));
+    dF.frequency.setTargetAtTime((coarse?650:300)+(coarse?900:900)*(1-deep)+q.rel*500,t,k);
+    subG.gain.setTargetAtTime(.32*deep,t,k);rumG.gain.setTargetAtTime(.5*deep*deep,t,k);rumF.frequency.setTargetAtTime(coarse?220:120,t,k);
+    vO.frequency.setTargetAtTime(q.vf*(coarse?1.5:1),t,.12);vG.gain.setTargetAtTime(q.va,t,.2);setPan(vP,q.vp);
+    hO.frequency.setTargetAtTime(q.hf,t,.05);hO2.frequency.setTargetAtTime(q.hf*2.01,t,.05);hG.gain.setTargetAtTime(q.ha,t,.08);setPan(hP,q.hp)},
+   bell(f,p,amp,g0,g1){if(!on)return;const t=ac.currentTime;if(t-bellT<.18)return;bellT=t;f*=coarse?1:1;
+    const c=ac.createOscillator(),m=ac.createOscillator(),mg=ac.createGain(),g=ac.createGain(),pp=pan();
+    c.frequency.setValueAtTime(f*g0,t);c.frequency.exponentialRampToValueAtTime(f*g1,t+2.2);m.frequency.setValueAtTime(f*g0*3.5,t);m.frequency.exponentialRampToValueAtTime(f*g1*3.5,t+2.2);
+    mg.gain.setValueAtTime(f*2.4,t);mg.gain.exponentialRampToValueAtTime(f*.04,t+3.5);m.connect(mg);mg.connect(c.frequency);
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(amp,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+6.5);
+    c.connect(g);g.connect(pp);pp.connect(dry);pp.connect(verb);setPan(pp,p);c.start(t);m.start(t);c.stop(t+6.6);m.stop(t+6.6)},
+   swoop(down){if(!on)return;const t=ac.currentTime,b=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();
+    b.buffer=swoopNoise;f.type='bandpass';f.Q.value=3;
+    f.frequency.setValueAtTime(down?2400:90,t);f.frequency.exponentialRampToValueAtTime(down?70:2400,t+8);
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.22,t+3);g.gain.exponentialRampToValueAtTime(.0001,t+8.8);
+    b.connect(f);f.connect(g);g.connect(verb);g.connect(dry);b.start(t);b.stop(t+9)}}})();
+ const PENTA=[0,3,5,7,10];
+ const bellFreq=P=>{const i=Math.max(0,Math.min(12,Math.round((Math.log(4000)-Math.log(P))/(Math.log(4000)-Math.log(12.8))*12)));return 146.83*Math.pow(2,Math.floor(i/5)+PENTA[i%5]/12)};
+ const lastOrb=new Float64Array(NS).fill(NaN);let lastT=tYr,sndCapUntil=0;
+ $('snd').onclick=()=>{if(!errEl.hidden)return;
+  const enabled=audio.toggle();
+  $('snd').setAttribute('aria-pressed',String(enabled));
+  sndCapUntil=enabled?performance.now()+9000:0;capKey='';
+ };
+ addEventListener('pointerdown',()=>{if(errEl.hidden)audio.wake()},true);
+
+ const capEl=$('cap');let capKey='',watching=null;
+ function caption(D,nepA){
+  const k=performance.now()<sndCapUntil?'snd':D<45?'shadow':D<=230?'hor':D<=2600?(nepA>.05?'nep':'lens'):watching?'watch':relK>1?'rel':D>6e5?'far':D>2.5e4?'cluster':'s2';
+  if(k===capKey)return;capKey=k;
+  capEl.innerHTML={
+   snd:'Each orbit has a pitch. Listen for a chime as a star comes closest to the black hole.',
+   rel:'<b>Precession, magnified 100×.</b> Relativity turns each ellipse a little on every orbit, drawing a rosette.',
+   far:'Infrared light pierces the dust between Earth and the Galactic Centre, 26,900 light-years away.',
+   cluster:'39 stars trace the pull of a compact mass of 4.26 million Suns. Select a star to explore its orbit.',
+   s2:'At its closest, <b>S2</b> races past the black hole at about 7,700 km/s. Its light shifts towards red.',
+   lens:'Gravity bends light from distant stars into arcs around the black hole.',
+   nep:'The dashed circle shows <b>Neptune’s orbit</b> to scale. S2 passes about four times farther out.',
+   hor:'The <b>event horizon</b> spans 25 million kilometres. One Schwarzschild radius (Rₛ) is half that distance.',
+   shadow:'The bright arc is light from simulated glowing gas bent around the black hole. One Rₛ spans 12.6 million km.',
+   watch:watching?`<b>${STARS[sel].n} at closest approach.</b> Watch its speed peak as it swings within ${fmt(STARS[sel].a*(1-STARS[sel].e)/AU)} AU of the black hole.`:''
+  }[k];
+ }
+ const labels=$('labels');
+ labels.innerHTML='<div class="ring" id="ring"></div><div class="lb" id="lsel"></div><div class="lb" id="lhov"></div><div class="lb" id="lbh">Sgr A*</div><div class="lb" id="lnep">Neptune’s orbit</div>';
+ const place=(el,p,dx=0,dy=0)=>{if(!p){el.style.display='none';return}el.style.display='';el.style.transform=`translate(${(p[0]+dx).toFixed(1)}px,${(p[1]+dy).toFixed(1)}px)`};
+ const NICE=[[1,'1 Rₛ'],[10,'10 Rₛ'],[AU,'1 AU'],[10*AU,'10 AU'],[LH,'1 light-hour'],[100*AU,'100 AU'],[24*LH,'1 light-day'],[1000*AU,'1,000 AU'],[30*24*LH,'1 light-month'],[1e4*AU,'10,000 AU']];
+
+ const rateY=()=>speed*(watching?watching.rate:(reduce?.25:.8)*Math.pow(Math.min(Math.exp(logD),3e5)/2.2e5,1.3));
+ function setPlay(v){
+  play=v;const label=v?'Pause':'Play';
+  $('play').setAttribute('aria-pressed',String(!v));$('play').setAttribute('aria-label',label);$('play').title=label+' (Space)';
+ }
+ function setSpeed(value){
+  speed=Math.max(1/64,Math.min(64,value));$('slow').disabled=speed<=1/64;$('fast').disabled=speed>=64;
+ }
+ const compact=matchMedia('(max-width: 410px), (max-width: 665px) and (max-height: 520px)');
+ function setDive(v){
+  dived=v;$('diveLabel').textContent=v?'Back to stars':compact.matches?'Dive in':'Dive to the horizon';
+  $('dive').setAttribute('aria-label',v?'Back to stars':compact.matches?'Dive in to the horizon':'Dive to the horizon');
+  $('dive').querySelector('svg').style.transform=v?'rotate(180deg)':'';
+ }
+ let framing='cluster';
+ const fitDistance=radius=>Math.max(13000,radius/Math.min(1,viewW/viewH));
+ const encounterDistance=s=>fitDistance(s.a*(1-s.e)*7.2);
+ function goTo(distance,frame='manual'){
+  framing=frame;logDT=Math.log(Math.min(3.2e6,Math.max(9,distance)));
+  if(dived!==(logDT<Math.log(2500)))setDive(!dived);
+ }
+ function fitOrbit(){
+  watching=null;
+  const s=STARS[sel];
+  goTo(fitDistance(s.a*(1+s.e)*4.1),'fit');
+ }
+ function selectStar(i,fit=false){
+  sel=(i+NS)%NS;hover=-1;watching=null;capKey='';
+  if(fit)fitOrbit();
+  card();
+ }
+ function dive(){
+  watching=null;audio.swoop(!dived);
+  if(!dived){goTo(viewW<viewH?25:16,'dive');yawT=-1.105;pitchT=-.30;rollT=1}
+  else{goTo(clusterDistance(),'cluster');yawT=0;pitchT=0;rollT=0}
+ }
+ function ein(){relK=relK>1?1:100;$('ein').setAttribute('aria-pressed',String(relK>1));watching=null;capKey='';card()}
+ function zoom(change){watching=null;goTo(Math.exp(logDT+change))}
+ $('play').onclick=()=>setPlay(!play);
+ $('slow').onclick=()=>setSpeed(speed/2);$('fast').onclick=()=>setSpeed(speed*2);
+ $('now').onclick=()=>{watching=null;tYr=yearNow();setSpeed(1)};
+ $('dive').onclick=dive;$('ein').onclick=ein;
+ $('earth').onclick=()=>{yawT=0;pitchT=0;rollT=0};
+ $('closer').onclick=()=>zoom(-.67);$('wider').onclick=()=>zoom(.67);
+ $('fit').onclick=fitOrbit;
+ $('prev').onclick=()=>selectStar(sel-1,true);$('next').onclick=()=>selectStar(sel+1,true);
+ $('inspect').onclick=()=>{details.showModal();details.scrollTop=0;card()};
+ $('close').onclick=()=>details.close();
+ function toggleInterface(){
+  const clear=document.body.classList.toggle('clear');
+  const label=clear?'Show interface':'Hide interface';
+  $('clear').setAttribute('aria-label',label);$('clear').title=label+' (C)';
+ }
+ $('clear').onclick=toggleInterface;
+ details.addEventListener('click',e=>{if(e.target===details&&e.clientX<details.getBoundingClientRect().left)details.close()});
+ catalogue.addEventListener('click',e=>{
+  const button=e.target.closest('button');if(!button)return;
+  selectStar(+button.dataset.star,true);details.scrollTop=0;
+ });
+ $('pericentre').onclick=()=>{
+  // Jump to the incoming leg. Align the clock with the observed closest
+  // approach, including the star's line-of-sight travel time.
+  const s=STARS[sel],p=new Float64Array(6);
+  const tp=s.tP+Math.ceil((tYr-s.tP)/s.P)*s.P;orbitAtE(s,0,tp,p);
+  const at=tp+p[2]*RS_YR,span=s.P*Math.pow(1-s.e,1.5)/6;
+  watching={rate:span/5,end:at+span*2};tYr=at-span;
+  setSpeed(1);setPlay(true);
+  goTo(encounterDistance(s),'pass');
+  details.close();capKey='';
+ };
+ const coachOnce=viewSharing(()=>{
+  const q=new URLSearchParams({view:'atlas',star:STARS[sel].n});
+  if(relK===100)q.set('rel',100);
+  if(dived)q.set('dive',1);
+  return q
+ });
+ const query=new URLSearchParams(location.search);
+ const linked=STARS.findIndex(s=>s.n===query.get('star'));
+ if(linked>=0){sel=linked;fitOrbit();logD=logDT}
+ if(query.get('rel')==='100'){relK=100;$('ein').setAttribute('aria-pressed','true')}
+ if(query.get('dive')==='1'){
+  dive();logD=logDT;yaw=yawT;pitch=pitchT;roll=rollT
+ }
+ camera();for(let i=0;i<NS;i++)seen(STARS[i],tYr,st[i]);
+ let starYear=tYr,starRel=relK;
+ setPlay(play);setDive(dived);card();
+ addEventListener('keydown',e=>{
+  if(details.open||$('copyManual').open||e.metaKey||e.ctrlKey||e.altKey||e.target.tagName==='INPUT')return;
+  const k=e.key.toLowerCase();
+  if(e.shiftKey&&k.startsWith('arrow')){
+   e.preventDefault();
+   rotateCamera(k==='arrowleft'?12:k==='arrowright'?-12:0,k==='arrowup'?12:k==='arrowdown'?-12:0);
+   return
+  }
+  if(k===' '){if(e.target.closest('button,a'))return;e.preventDefault();setPlay(!play)}
+  else if(k==='c'||(k==='escape'&&document.body.classList.contains('clear')))toggleInterface();
+  else if(k==='d')dive();else if(k==='r')ein();else if(k==='e')$('earth').click();else if(k==='m')$('snd').click();
+  else if(k==='+'||k==='=')zoom(-.67);else if(k==='-')zoom(.67);
+  else if(k==='arrowleft')selectStar(sel-1,true);else if(k==='arrowright')selectStar(sel+1,true);
+  else if(k==='i')$('inspect').click();
+ });
+ // pointer: drag to orbit, wheel or pinch to zoom, click a star to follow it
+ function rotateCamera(dx,dy){
+  yaw-=dx*.005;pitch=Math.max(-1.45,Math.min(1.45,pitch+dy*.005));yawT=pitchT=null;lastDrag=performance.now()
+ }
+ const pts=new Map();let pinch0=0,dragged=false,pageZoomed=false;
+ function syncPageZoom(){
+  pageZoomed=(window.visualViewport?.scale||1)>1.02;
+  cv.style.touchAction=pageZoomed?'auto':'none';
+  if(pageZoomed){
+   for(const id of pts.keys())if(cv.hasPointerCapture(id))cv.releasePointerCapture(id);
+   pts.clear();pinch0=0;hover=-1;cv.classList.remove('drag')
+  }
+ }
+ window.visualViewport?.addEventListener('resize',syncPageZoom);syncPageZoom();
+ const beyondTap=(p,e)=>Math.hypot(e.clientX-p[2],e.clientY-p[3])>(e.pointerType==='touch'?10:5);
+ cv.addEventListener('pointerdown',e=>{
+  if(pageZoomed)return;
+  cv.setPointerCapture(e.pointerId);
+  pts.set(e.pointerId,[e.clientX,e.clientY,e.clientX,e.clientY]);
+  dragged=pts.size>1;cv.classList.add('drag');
+  if(pts.size===2){const [a,b]=pts.values();pinch0=Math.hypot(a[0]-b[0],a[1]-b[1])}
+ });
+ cv.addEventListener('pointermove',e=>{
+  if(pageZoomed)return;
+  const p=pts.get(e.pointerId);
+  if(!p){if(e.pointerType==='mouse')hover=pick(e.clientX,e.clientY,18);return}
+  const dx=e.clientX-p[0],dy=e.clientY-p[1];p[0]=e.clientX;p[1]=e.clientY;
+  if(pts.size>1){
+   const [a,b]=pts.values(),d=Math.hypot(a[0]-b[0],a[1]-b[1]);
+   if(pinch0>0&&d>0)zoom(-Math.log(d/pinch0));
+   pinch0=d;return
+  }
+  if(dragged||beyondTap(p,e)){dragged=true;rotateCamera(dx,dy)}
+ });
+ function up(e){
+  const p=pts.get(e.pointerId);
+  if(!pageZoomed&&p&&pts.size===1&&!dragged&&!beyondTap(p,e)&&e.type==='pointerup'){
+   const i=pick(e.clientX,e.clientY,e.pointerType==='touch'?32:20);
+   if(i>=0)selectStar(i)
+  }
+  pts.delete(e.pointerId);if(!pts.size)cv.classList.remove('drag');pinch0=0
+ }
+ cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('lostpointercapture',up);
+ cv.addEventListener('pointerleave',()=>{hover=-1});
+ cv.addEventListener('wheel',e=>{if(pageZoomed)return;e.preventDefault();zoom(e.deltaY*.0016)},{passive:false});
+ function pick(x,y,rad){if(!cam.VP||cam.D<4800)return -1;const r=cv.getBoundingClientRect();let best=-1,bd=rad*rad;
+  for(let i=0;i<NS;i++){const p=project(st[i]);if(!p)continue;const d=(p[0]+r.left-x)**2+(p[1]+r.top-y)**2;if(d<bd){bd=d;best=i}}return best}
+
+ new ResizeObserver(([{contentRect}])=>{
+  const oldArea=viewW*viewH;
+  viewW=Math.max(1,contentRect.width);viewH=Math.max(1,contentRect.height);
+  if(oldArea!==viewW*viewH){
+   scale=Math.min(ceiling(),scale*Math.sqrt(oldArea/(viewW*viewH)));adaptive=resolutionController()
+  }
+  resizePending=true;setDive(dived);
+  if(framing==='cluster')goTo(clusterDistance(),'cluster');
+  else if(framing==='fit')fitOrbit();
+  else if(framing==='dive')goTo(viewW<viewH?25:16,'dive');
+  else if(framing==='pass')goTo(encounterDistance(STARS[sel]),'pass');
+ }).observe(cv);
+
+ // ---------- frame
+ let last=performance.now(),T=0,noiseTime=0;
+ const usp=new Float32Array(160),usc=new Float32Array(160),tmp=new Float64Array(6);
+ const api={get state(){return {D:cam.D,tYr,sel,relK,play,scale,RW,RH,yaw,pitch,running,dived,filter}}};
+ let lineYear=-Infinity,lineRel=0,lineSel=-1;
+ const nepR=30.07*AU;
+ for(let j=0;j<NEP;j++){
+  const a=j/(NEP-1)*TAU;
+  ldat.set([Math.cos(a)*nepR,Math.sin(a)*nepR,0,.9,.95,1,(j>>1)%2?-1:1],j*7)
+ }
+ const amber=[1.5,.72,.23],giant=[.87,.57,.4],young=[.36,.59,.92];
+ function step(now){
+  const raw=(now-last)/1000;last=now;const dt=Math.max(0,Math.min(raw,1/20));T+=dt;
+  if(play&&!reduce)noiseTime+=dt;
+  // camera
+  logD+=(logDT-logD)*(reduce?1:1-Math.exp(-dt*(dived?1.05:1.7)));
+  const ease=reduce?1:1-Math.exp(-dt*1.4);
+  roll+=(rollT-roll)*ease;
+  if(yawT!==null){yaw+=(yawT-yaw)*ease;pitch+=(pitchT-pitch)*ease}
+  else if(play&&performance.now()-lastDrag>6000&&!reduce)yaw+=dt*.012;
+  camera();const D=cam.D;
+  const nextScale=adaptive(now,raw,scale,ceiling(),D,D<2500?'near':'stars');
+  if(nextScale!==scale){scale=nextScale;resize(false)}
+  if((D<2500)!==document.body.classList.contains('near')){
+   document.body.classList.toggle('near',D<2500);card();hover=-1;
+  }
+  const rate=rateY();if(play)tYr+=dt*rate;
+  if(watching&&tYr>watching.end)watching=null;
+  if(starYear!==tYr||starRel!==relK){
+   starYear=tYr;starRel=relK;
+   for(let i=0;i<NS;i++)seen(STARS[i],tYr,st[i])
+  }
+  // sprites and traced stars
+  const trace=Math.min(1,Math.max(0,(Math.log(9000)-Math.log(D))/Math.log(9000/2500)));
+  for(let i=0;i<NS;i++){const s=STARS[i],p=st[i],k=i===sel?1.25:1;
+   if(1-trace>.002)sdat.set([p[0],p[1],p[2],Math.min(17,1.4+s.flux*3.5)*k, ...(i===sel?[1,.59,.27]:s.col),Math.min(105,(32+22*Math.sqrt(s.flux))*k)],i*8);
+   if(trace<=0)continue;
+   usp.set([p[0],p[1],p[2],s.flux*1.3*k],i*4);usc.set([s.col[0],s.col[1],s.col[2],0],i*4)}
+  // orbit trails: sampled evenly in eccentric anomaly so the pericentre stays smooth
+  const trailK=1-trace,LK=Math.max(1.2,PXR*1.25);
+  const nepPx=nepR/(D*TANH)*viewH/2,nepA=Math.min(1,Math.max(0,Math.min((nepPx-14)/20,(700-nepPx)/200)))*.45;
+  if(trailK>.002&&(sel!==lineSel||relK!==lineRel||Math.abs(tYr-lineYear)>4e-6)){
+   lineSel=sel;lineRel=relK;lineYear=tYr;
+   let n=NEP;
+   for(let i=0;i<NS;i++){
+    const s=STARS[i],chosen=i===sel,te=st[i][6];
+    // Keep one complete revolution of the target, even for the longest periods.
+    const span=relK>1?Math.max(chosen?s.P:0,Math.min(8*s.P,140)):s.P>200&&!chosen?120:s.P;
+    const E1_=Eof(s,te),E0=Eof(s,te-span);
+    const k=chosen?1.85:.64,col=chosen?amber:s.sp==='l'?giant:young;
+    for(let j=0;j<TSEG;j++){
+     const f=j/(TSEG-1),E=E0+(E1_-E0)*f,t=s.tP+(E-s.e*Math.sin(E))/s.n2;
+     orbitAtE(s,E,t,tmp);
+     const a=(chosen?.28+.72*f:.075+.925*Math.pow(f,1.5))*k;
+     const o=n*7;ldat[o]=tmp[0];ldat[o+1]=tmp[1];ldat[o+2]=tmp[2];
+     ldat[o+3]=col[0];ldat[o+4]=col[1];ldat[o+5]=col[2];ldat[o+6]=a;n++
+    }
+    ldat[n*7+6]=-1;n++  // no segment between unrelated stellar orbits
+   }
+   gl.bindBuffer(gl.ARRAY_BUFFER,LINES.b);
+   gl.bufferSubData(gl.ARRAY_BUFFER,NEP*7*4,ldat,NEP*7,(n-NEP)*7)
+  }
+
+  // 1. sky and black hole
+  gl.bindFramebuffer(gl.FRAMEBUFFER,sky.f);gl.viewport(0,0,RW,RH);gl.useProgram(SKY.p);gl.bindVertexArray(emptyVao);
+  const u=SKY.u,ts=tYr*YR_S;
+  gl.uniform2f(u.uRes,RW,RH);gl.uniform3fv(u.uCam,cam.eye);gl.uniform3fv(u.uX,cam.x);gl.uniform3fv(u.uY,cam.y);gl.uniform3fv(u.uF,cam.f);
+  gl.uniform3fv(u.uAx,AX);gl.uniform3fv(u.uE1,E1);gl.uniform3fv(u.uE2,E2);gl.uniform3fv(u.uGal,GAL);
+  gl.uniform1f(u.uTan,TANH);gl.uniform1f(u.uPix,2*TANH/RH);
+  const om=Math.sqrt(.5)*C_KMS/RS_KM;                                       // sqrt(GM/rs³), rad/s
+  const hph=(ts*om*Math.pow(3.5,-1.5))%TAU,hc=3.5*Math.cos(hph),hs=3.5*Math.sin(hph);
+  gl.uniform3f(u.uHotPos,hc*E1[0]+hs*E2[0],hc*E1[1]+hs*E2[1],hc*E1[2]+hs*E2[2]);
+  gl.uniform1f(u.uFP,140);gl.uniform1f(u.uF1,((ts*C_KMS/RS_KM/140)%1+1)%1);
+  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_3D,noiseT);gl.uniform1i(u.uN,0);
+  const th=(ts/3600)%1e4,flare=.15+.85*Math.pow(.5+.5*Math.sin(th*TAU/5.3+1.7*Math.sin(th*.37)),5);
+  gl.uniform1f(u.uHotA,flare);gl.uniform1f(u.uTrace,trace);gl.uniform1i(u.uNS,NS);
+  if(trace>0){gl.uniform4fv(u.uSP,usp);gl.uniform4fv(u.uSC,usc)}
+  const bhPx=2.6/D/(2*TANH/RH);gl.uniform1f(u.uMark,Math.max(0,1-bhPx/4)*.9);gl.uniform1f(u.uK,4.1);
+  gl.drawArrays(gl.TRIANGLES,0,3);
+  // 2. lift the sky into the full-resolution target
+  gl.bindFramebuffer(gl.FRAMEBUFFER,tgt.f);gl.viewport(0,0,W,H);gl.useProgram(BLIT.p);
+  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,sky.t);gl.uniform1i(BLIT.u.uS,0);gl.uniform2f(BLIT.u.uRes,W,H);gl.drawArrays(gl.TRIANGLES,0,3);
+  // 3. trails, field stars and the S-stars, added as light
+  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);
+  const vp=new Float32Array(cam.VP);
+  if(trailK>.002||nepA>0){
+   gl.useProgram(LN.p);gl.uniformMatrix4fv(LN.u.uVP,false,vp);gl.bindVertexArray(LINES.vao);
+   gl.uniform2f(LN.u.uRes,W,H);gl.uniform1f(LN.u.uPXR,PXR);
+   gl.uniform1i(LN.u.uFirstOrbit,NEP);gl.uniform2f(LN.u.uFade,nepA*LK,trailK);
+   gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,(trailK>.002?ldat.length/7:NEP)-1)
+  }
+  if(trailK>.002){
+   gl.useProgram(PT.p);gl.uniformMatrix4fv(PT.u.uVP,false,vp);gl.uniform1f(PT.u.uPS,PXR/.85);
+   gl.uniform1f(PT.u.uA,trailK*.6);gl.bindVertexArray(FIELD.vao);gl.drawArrays(gl.POINTS,0,NF);
+   gl.uniform1f(PT.u.uA,trailK);gl.bindVertexArray(SPR.vao);gl.bindBuffer(gl.ARRAY_BUFFER,SPR.b);
+   gl.bufferSubData(gl.ARRAY_BUFFER,0,sdat);gl.drawArrays(gl.POINTS,0,NS)
+  }
+  gl.disable(gl.BLEND);gl.bindVertexArray(null);
+  // 4. bloom and tone
+  gl.bindTexture(gl.TEXTURE_2D,tgt.t);gl.generateMipmap(gl.TEXTURE_2D);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,W,H);gl.useProgram(COMP.p);gl.bindVertexArray(emptyVao);
+  gl.activeTexture(gl.TEXTURE0);gl.uniform1i(COMP.u.uS,0);gl.uniform2f(COMP.u.uRes,W,H);gl.uniform1f(COMP.u.uExp,1.15);gl.uniform1f(COMP.u.uT,trace>.5?noiseTime%100:0);gl.uniform1f(COMP.u.uL,Math.max(0,Math.round(Math.log2(PXR))));
+  gl.drawArrays(gl.TRIANGLES,0,3);
+
+  // overlay
+  const date=fmtDate(tYr,rate<1/365),pace=play?`1 second = ${fmtSpan(rate)}`:'Paused';
+  if($('date').textContent!==date)$('date').textContent=date;
+  if($('rate').textContent!==pace)$('rate').textContent=pace;
+  const ps=trace<.5?project(st[sel]):null;
+  // Send the labels in opposite directions when the target grazes Sgr A*.
+  const midX=viewW/2,midY=viewH/2;
+  const flip=ps&&(ps[0]>viewW-90||(ps[0]>90&&ps[0]<midX));
+  $('lsel').classList.toggle('flip',Boolean(flip));
+  place($('ring'),ps);place($('lsel'),ps,flip?-9:9,-33);$('lsel').textContent=STARS[sel].n;
+  const ph=trace<.5&&hover>=0&&hover!==sel?project(st[hover]):null;place($('lhov'),ph,14,-22);if(ph)$('lhov').textContent=STARS[hover].n;
+  const bh=bhPx<3?project([0,0,0]):null;
+  const moveRight=bh&&ps&&ps[0]<midX&&ps[0]>midX-125&&ps[1]>midY-20&&ps[1]<midY+78;
+  $('lbh').classList.toggle('flip',Boolean(moveRight));
+  place($('lbh'),bh,moveRight?8:-78,10);
+  const neptune=nepA>.17?project([0,nepR,0]):null;
+  const crowded=neptune&&ps&&Math.abs(ps[0]-neptune[0])<124&&Math.abs(ps[1]-neptune[1])<44;
+  place($('lnep'),crowded?null:neptune,-60,-22);
+  const wpp=2*D*TANH/viewH;let pick2=NICE[0];const bmax=viewW<=600?90:170;for(const c of NICE)if(c[0]/wpp<=bmax)pick2=c;
+  $('bar').style.width=Math.max(8,pick2[0]/wpp).toFixed(0)+'px';$('barl').textContent=pick2[1];
+  caption(D,nepA);
+  // sound: bells at pericentre, the followed star's speed, the flare's relativistic shift
+  if(audio.on){const jump=Math.abs(tYr-lastT)>.5*Math.max(rate,1e-9)*2+.3;lastT=tYr;
+   for(let i=0;i<NS;i++){const s=STARS[i],o=Math.floor((st[i][6]-s.tP)/s.P);
+    if(!jump&&play&&o!==lastOrb[i]&&!isNaN(lastOrb[i])&&s.P/rate>1.2){const p=project(st[i]),tmpA=new Float64Array(7),tmpB=new Float64Array(7);
+     orbitAtE(s,Eof(s,st[i][6]-s.P*.01),st[i][6]-s.P*.01,tmpA);orbitAtE(s,Eof(s,st[i][6]+s.P*.01),st[i][6]+s.P*.01,tmpB);
+     const dop=v=>Math.max(.5,Math.min(1.6,1-v*KMS/C_KMS*25));
+     audio.bell(bellFreq(s.P),p?p[0]/viewW*2-1:0,(i===sel?.3:.16)*Math.min(1.6,Math.sqrt(s.flux)),dop(tmpA[5]),dop(tmpB[5]))}
+    lastOrb[i]=o}
+   const sp=st[sel],v=Math.hypot(sp[3],sp[4],sp[5])*KMS,pp=project(sp);
+   const hs=[0,1,2].map(j=>3.5*(Math.cos(hph)*E1[j]+Math.sin(hph)*E2[j]));
+   const vh=[AX[1]*hs[2]-AX[2]*hs[1],AX[2]*hs[0]-AX[0]*hs[2],AX[0]*hs[1]-AX[1]*hs[0]].map(x=>x/3.5),to=[0,1,2].map(j=>cam.eye[j]-hs[j]),tl=Math.hypot(...to);
+   const be=Math.sqrt(.5/2.5),cosT=(vh[0]*to[0]+vh[1]*to[1]+vh[2]*to[2])/tl,g=Math.sqrt((1-1/3.5)/(1-1/D))*Math.sqrt(1-be*be)/(1-be*cosT);   // direct-path hot spot shift
+   const near=Math.min(1,Math.max(0,(Math.log(700)-Math.log(D))/Math.log(700/60))),hpp=project(hs);
+   audio.update({D,rel:relK>1?1:0,vf:Math.max(70,Math.min(900,105*Math.pow(v/1000,.55))),va:.06*(1-near*.7)*(play?1:.4),vp:pp?pp[0]/viewW*2-1:0,
+    hf:196*g,ha:.11*near*Math.pow(g,3)*flare,hp:hpp?hpp[0]/viewW*2-1:0})}
+  if((T*4|0)!==((T-dt)*4|0))card();
+ }
+ function frame(now){
+  if(!running)return;
+  if(document.hidden||((details.open||$('copyManual').open)&&hasFrame)){last=now;frameId=requestAnimationFrame(frame);return}
+  try{
+   if(resizePending){resizePending=false;resize(false)}
+   step(now);hasFrame=true
+  }catch(e){running=false;audio.mute();fail('The simulation stopped: '+e.message);return}
+  frameId=requestAnimationFrame(frame)
+ }
+ async function startRenderer(){
+  const id=++generation,current=()=>id===generation&&!gl.isContextLost();
+  const floatTargets=gl.getExtension('EXT_color_buffer_float');
+  if(!floatTargets&&!gl.getExtension('EXT_color_buffer_half_float'))
+   return fail('Floating-point rendering is unavailable. Enable hardware acceleration or try a current browser.');
+  const NN=64;
+  try{
+   const [programs,data]=await Promise.all([
+    linkPrograms(gl,[[VS_FULL,FS_SKY],[VS_PT,FS_PT],[VS_LN,FS_LN],[VS_FULL,FS_COMP],[VS_FULL,FS_BLIT]],current),
+    noiseData??=noise3D(NN)
+   ]);
+   if(!current())return;
+   [SKY,PT,LN,COMP,BLIT]=programs;
+   emptyVao=gl.createVertexArray();
+   noiseT=gl.createTexture();gl.bindTexture(gl.TEXTURE_3D,noiseT);gl.texStorage3D(gl.TEXTURE_3D,1,gl.RG8,NN,NN,NN);
+   gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.texSubImage3D(gl.TEXTURE_3D,0,0,0,0,NN,NN,NN,gl.RG,gl.UNSIGNED_BYTE,data);
+   for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.REPEAT],[gl.TEXTURE_WRAP_T,gl.REPEAT],[gl.TEXTURE_WRAP_R,gl.REPEAT]])gl.texParameteri(gl.TEXTURE_3D,k,v);
+   FIELD=mkVao(fld,8,[4,4],gl.STATIC_DRAW);
+   SPR=mkVao(sdat,8,[4,4],gl.DYNAMIC_DRAW);
+   LINES=mkVao(ldat,7,[3,4],gl.DYNAMIC_DRAW);
+   gl.bindVertexArray(LINES.vao);
+   gl.enableVertexAttribArray(2);gl.vertexAttribPointer(2,3,gl.FLOAT,false,28,28);
+   gl.enableVertexAttribArray(3);gl.vertexAttribPointer(3,4,gl.FLOAT,false,28,40);
+   for(let i=0;i<4;i++)gl.vertexAttribDivisor(i,1);
+   gl.bindVertexArray(null);
+   lineYear=-Infinity;sky=tgt=null;resize(true);
+   adaptive=resolutionController();errEl.hidden=true;running=true;hasFrame=false;frameId=requestAnimationFrame(now=>{
+    last=now;frame(now);if(running){card();window.sgra=api;coachOnce()}
+   });
+  }catch(e){if(current()){running=false;fail('The simulation could not start: '+e.message)}}
+ }
+ cv.addEventListener('webglcontextlost',e=>{
+  e.preventDefault();generation++;running=false;cancelAnimationFrame(frameId);
+  if(details.open)details.close();
+  audio.mute();$('snd').setAttribute('aria-pressed','false');sndCapUntil=0;capKey='';
+  fail('The graphics device reset. Restoring the view…')
+ });
+ cv.addEventListener('webglcontextrestored',startRenderer);
+ document.addEventListener('visibilitychange',()=>{last=performance.now();audio.pause(document.hidden||!running)});
+
+ startRenderer()
+}
+// Give the title and navigation a paint before requesting a GPU context.
+requestAnimationFrame(()=>requestAnimationFrame(()=>{
+ try{boot()}catch(e){fail('The simulation could not start: '+e.message)}
+}));
+}
+</script>
+</body>
+</html>

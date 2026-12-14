@@ -1,0 +1,10 @@
+/index.html
+tests/
+scripts/
+Preview.mp4
+.github/
+README.md
+LICENSE
+package.json
+.git/
+.env*
